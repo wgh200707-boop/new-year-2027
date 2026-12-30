@@ -1,0 +1,2698 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="format-detection" content="telephone=no, email=no, address=no" />
+<meta name="x5-orientation" content="portrait" />
+<meta name="x5-fullscreen" content="true" />
+<meta name="screen-orientation" content="portrait" />
+<meta name="full-screen" content="yes" />
+<meta name="description" content="跨年夜，有话想对你说。烟花会散，星河不会——这一朵玫瑰，只为你开。" />
+<meta property="og:title" content="跨年夜 · 星河玫瑰" />
+<meta property="og:description" content="有话想对你说：满天星河与一朵玫瑰，只为你一个人亮。" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:," />
+<title>跨年夜 · 星河玫瑰</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root{
+    --bg:#04051a; --ink:#fff7ec; --ink-dim:rgba(255,247,236,.78); --ink-faint:rgba(255,247,236,.52);
+    --gold:#ffd08a; --rose-gold:#ffb59d; --pink:#ff9ec4;
+    --glass:rgba(18,16,52,.52); --glass-line:rgba(255,208,138,.42);
+    --serif:"Songti SC","STSong","Noto Serif SC","Noto Serif CJK SC","SimSun",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --px:0px; --py:0px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));touch-action:none;
+    -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+    overscroll-behavior:none}
+  button{font-family:inherit;cursor:pointer;touch-action:manipulation;
+    -webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  /* the letter itself stays selectable/copyable in WeChat */
+  .letter{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* ---------- nebula: vivid star-river backdrop ---------- */
+  .nebula{position:fixed;top:-22%;right:-22%;bottom:-22%;left:-22%;inset:-22%;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(40% 32% at 18% 24%, rgba(255,45,120,.34), transparent 70%),
+      radial-gradient(44% 36% at 82% 16%, rgba(110,70,255,.36), transparent 70%),
+      radial-gradient(50% 42% at 70% 84%, rgba(255,130,60,.22), transparent 70%),
+      radial-gradient(36% 30% at 10% 86%, rgba(0,200,220,.24), transparent 70%),
+      radial-gradient(30% 24% at 50% 46%, rgba(255,90,180,.16), transparent 70%),
+      radial-gradient(120% 92% at 50% 42%, #14104a 0%, #070a30 55%, #02030f 100%);
+    animation:nebulaDrift 42s ease-in-out infinite alternate}
+  @keyframes nebulaDrift{from{transform:rotate(0deg) scale(1)}to{transform:rotate(5deg) scale(1.08)}}
+  .aurora{position:fixed;top:-10%;right:-20%;bottom:-10%;left:-20%;inset:-10% -20%;z-index:0;pointer-events:none;opacity:.5;mix-blend-mode:screen;
+    background:
+      linear-gradient(112deg,transparent 30%,rgba(0,255,210,.10) 42%,rgba(255,80,200,.12) 52%,rgba(120,90,255,.10) 62%,transparent 74%),
+      linear-gradient(96deg,transparent 55%,rgba(255,190,90,.08) 68%,transparent 82%);
+    animation:auroraFlow 18s ease-in-out infinite alternate}
+  @keyframes auroraFlow{from{transform:translateX(-3%) skewX(-4deg)}to{transform:translateX(3%) skewX(4deg)}}
+  .vignette{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:4;pointer-events:none;
+    background:radial-gradient(115% 88% at 50% 46%, transparent 56%, rgba(1,2,12,.5) 100%)}
+
+  /* ---------- wish-word starfield (behind the rose) ---------- */
+  #wishField{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  #wishField span{position:absolute;white-space:nowrap;font-family:var(--serif);letter-spacing:.14em;
+    transform:translate(calc(var(--px)*var(--depth)),calc(var(--py)*var(--depth)));
+    text-shadow:0 0 14px currentColor,0 2px 10px rgba(2,3,16,.8);
+    animation:wishDrift var(--dur) ease-in-out var(--delay) infinite alternate;will-change:opacity}
+  @keyframes wishDrift{
+    0%{opacity:0;margin-top:14px}
+    18%{opacity:var(--op)}
+    82%{opacity:var(--op)}
+    100%{opacity:0;margin-top:-18px}}
+
+  canvas.stage{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;width:100%;height:100%;display:block}
+  #gl{z-index:2}
+  #fx{z-index:3;pointer-events:none}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:flex-start;
+    justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;pointer-events:none;
+    transition:opacity .5s ease}
+  .topbar>*{pointer-events:auto}
+  .countdown{display:flex;align-items:baseline;padding:9px 16px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+  .countdown .label{font-size:11px;letter-spacing:.32em;color:var(--gold);white-space:nowrap;margin-right:10px}
+  .countdown .value{font-family:var(--serif);font-size:16px;letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .countdown .value b{color:var(--pink);font-weight:600}
+  .music-btn{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--gold);
+    background:var(--glass);border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 8px 32px rgba(0,0,0,.35);transition:transform .25s ease}
+  .music-btn:active{transform:scale(.94)}
+  .music-btn svg{width:20px;height:20px}
+  .music-btn .bars{display:none;align-items:flex-end;gap:2.5px;height:16px}
+  .music-btn .bars i{width:3px;border-radius:2px;background:var(--pink);animation:eq 1s ease-in-out infinite}
+  .music-btn .bars i:nth-child(1){height:60%}
+  .music-btn .bars i:nth-child(2){height:100%;animation-delay:.18s}
+  .music-btn .bars i:nth-child(3){height:45%;animation-delay:.36s}
+  @keyframes eq{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+  .music-btn.playing .note{display:none}
+  .music-btn.playing .bars{display:flex}
+  .music-btn.hint{animation:musicHint 2.4s ease-in-out infinite}
+  @keyframes musicHint{0%,100%{box-shadow:0 8px 32px rgba(0,0,0,.35),0 0 0 0 rgba(255,158,196,0)}
+    50%{box-shadow:0 8px 32px rgba(0,0,0,.35),0 0 0 10px rgba(255,158,196,.2)}}
+
+  /* ---------- caption ---------- */
+  .caption{position:fixed;left:0;right:0;top:calc(76px + env(safe-area-inset-top,0px));z-index:20;
+    text-align:center;padding:0 24px;pointer-events:none;opacity:0;transform:translateY(10px);
+    transition:opacity .9s ease,transform .9s ease}
+  .caption.show{opacity:1;transform:none}
+  .caption .main{font-family:var(--serif);font-size:24px;font-size:clamp(20px,5.4vw,34px);letter-spacing:.3em;white-space:nowrap;
+    text-indent:.34em;color:var(--ink);text-shadow:0 2px 26px rgba(255,120,190,.6)}
+  .caption .sub{margin-top:9px;font-size:12px;font-size:clamp(11px,3.2vw,12.5px);letter-spacing:.3em;text-indent:.3em;color:var(--ink-dim);white-space:nowrap}
+  .caption .rule{width:56px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+
+  /* ---------- intro ---------- */
+  .intro{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-end;text-align:center;
+    padding:0 28px calc(10vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:0 28px calc(10dvh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,rgba(3,4,20,.15) 0%,transparent 34%,transparent 50%,rgba(3,4,20,.66) 100%);
+    transition:opacity 1.1s ease;cursor:pointer}
+  .intro.gone{opacity:0;pointer-events:none}
+  .intro .years{font-size:12px;letter-spacing:.58em;text-indent:.58em;color:var(--gold)}
+  .intro h1{margin:18px 0 0;font-family:var(--serif);font-weight:600;font-size:38px;font-size:clamp(30px,8.6vw,54px);
+    line-height:1.35;letter-spacing:.14em;text-indent:.14em;
+    background:linear-gradient(180deg,#fffaf0 15%,#ffd9b0 45%,#ff9ec4 78%,#ff7eb0 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 30px rgba(255,110,180,.45))}
+  .intro .lede{margin:16px 0 0;font-size:14.5px;line-height:1.9;letter-spacing:.18em;color:var(--ink-dim);text-shadow:0 2px 18px rgba(2,3,16,.9)}
+  .orb{position:relative;width:74px;height:74px;margin:32px auto 0;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%,#fff7ea 0%,#ffd0b8 24%,rgba(255,110,180,.65) 52%,rgba(255,110,180,0) 72%);
+    animation:orbBreath 3.2s ease-in-out infinite}
+  .orb::before,.orb::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;inset:0;border-radius:50%;
+    border:1px solid rgba(255,190,210,.6);animation:orbRing 3.2s ease-out infinite}
+  .orb::after{animation-delay:1.6s}
+  @keyframes orbBreath{0%,100%{transform:scale(.92);filter:brightness(.95)}50%{transform:scale(1.07);filter:brightness(1.2)}}
+  @keyframes orbRing{0%{transform:scale(.62);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+  .intro .tap{margin-top:26px;font-size:13px;letter-spacing:.5em;text-indent:.5em;color:var(--ink)}
+  .intro .count{margin-top:14px;font-size:11.5px;letter-spacing:.28em;text-indent:.28em;color:var(--ink-dim);text-shadow:0 2px 14px rgba(2,3,16,.95)}
+  .intro .count b{color:var(--pink);font-weight:500}
+
+  /* ---------- bottom dock ---------- */
+  .dock{position:fixed;left:0;right:0;z-index:30;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;justify-content:center;padding:0 11px;flex-wrap:wrap;
+    opacity:0;transform:translateY(18px);pointer-events:none;transition:opacity .8s ease,transform .8s ease}
+  .dock.show{opacity:1;transform:none;pointer-events:auto}
+  .dock button{min-height:50px;margin:5px;padding:0 18px;border-radius:999px;font-size:13.5px;letter-spacing:.14em;text-indent:.14em;
+    white-space:nowrap;color:var(--ink);background:var(--glass);border:1px solid var(--glass-line);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 10px 36px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .2s ease}
+  .dock button:active{transform:scale(.95)}
+  .dock .wish{color:#33101f;font-weight:600;border-color:rgba(255,230,205,.75);
+    background:linear-gradient(135deg,#ffe7c4 0%,#ffabc9 55%,#ff6fa5 100%);
+    box-shadow:0 12px 44px rgba(255,111,165,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+  .skip{position:fixed;right:16px;z-index:30;
+    bottom:calc(252px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    min-height:40px;padding:0 16px;border-radius:999px;font-size:12.5px;letter-spacing:.3em;text-indent:.3em;
+    color:var(--ink-dim);background:rgba(18,16,52,.45);border:1px solid rgba(255,208,138,.3);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    opacity:0;pointer-events:none;transition:opacity .6s ease}
+  .skip.show{opacity:1;pointer-events:auto}
+
+  /* ---------- control panel (like the Christmas-tree controls) ---------- */
+  .controls{position:fixed;z-index:31;left:50%;transform:translate(-50%,14px);
+    bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;padding:0 5px;
+    opacity:0;pointer-events:none;transition:opacity .8s ease,transform .8s ease}
+  .controls.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .controls button{min-height:38px;margin:3.5px;padding:0 13px;border-radius:999px;font-size:12px;letter-spacing:.1em;
+    color:var(--ink-dim);background:rgba(16,14,48,.5);border:1px solid rgba(255,208,138,.3);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    display:flex;align-items:center;transition:transform .18s ease,color .18s ease,border-color .18s ease}
+  .controls button:active{transform:scale(.94)}
+  .controls button.on{color:#ffe9c9;border-color:rgba(255,180,210,.85);
+    box-shadow:0 0 18px rgba(255,120,190,.35),inset 0 0 12px rgba(255,140,200,.18)}
+  .controls .dot{width:9px;height:9px;border-radius:50%;flex:none;margin-right:6px;
+    background:linear-gradient(135deg,#ff2e63,#ffb59d);box-shadow:0 0 8px rgba(255,90,160,.8)}
+  .help{position:fixed;z-index:32;left:50%;transform:translate(-50%,16px);
+    bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(92vw,430px);max-height:calc(100vh - 330px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    touch-action:pan-y;overscroll-behavior:contain;
+    padding:18px 20px 14px;border-radius:20px;
+    background:rgba(16,13,48,.78);border:1px solid var(--glass-line);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 22px 60px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease}
+  .help.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .help h3{margin:0 0 12px;font-family:var(--serif);font-size:15px;letter-spacing:.34em;text-indent:.34em;
+    text-align:center;color:var(--gold);font-weight:600}
+  .help .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;font-size:12.5px;color:var(--ink-dim)}
+  .help .grid div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .help kbd{font-family:var(--sans);font-size:11px;color:#ffe9c9;padding:2px 8px;border-radius:6px;white-space:nowrap;
+    background:rgba(255,208,138,.14);border:1px solid rgba(255,208,138,.4);box-shadow:0 2px 0 rgba(255,208,138,.25)}
+  .help .foot{margin-top:12px;text-align:center;font-size:11px;letter-spacing:.08em;line-height:1.9;color:var(--ink-faint)}
+  .restore{position:fixed;z-index:33;right:14px;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:42px;height:42px;border-radius:50%;display:none;place-items:center;color:var(--gold);
+    background:rgba(16,14,48,.45);border:1px solid rgba(255,208,138,.35);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  body.ui-hidden .topbar,body.ui-hidden .dock,body.ui-hidden .controls,
+  body.ui-hidden .caption,body.ui-hidden .skip,body.ui-hidden .help{opacity:0!important;pointer-events:none!important}
+  body.ui-hidden .restore{display:grid}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;z-index:28;max-width:min(88vw,520px);
+    bottom:calc(300px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;text-align:center;
+    padding:15px 26px;border-radius:20px;font-family:var(--serif);
+    font-size:17px;font-size:clamp(16px,4.4vw,20px);line-height:1.75;letter-spacing:.1em;color:var(--ink);
+    background:rgba(24,17,58,.62);border:1px solid var(--glass-line);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);transition:opacity .7s ease,transform .7s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- letter ---------- */
+  .backdrop{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:40;background:rgba(2,3,16,.42);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .6s ease}
+  .backdrop.show{opacity:1;pointer-events:auto}
+  .letter{position:fixed;z-index:41;left:50%;bottom:0;width:min(94vw,640px);
+    max-height:86vh;max-height:86dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+    transform:translate(-50%,0);border-radius:28px 28px 0 0;
+    padding:36px 38px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:radial-gradient(90% 46% at 50% 0%,rgba(255,110,180,.22),transparent 70%),
+      radial-gradient(70% 40% at 85% 30%,rgba(255,150,190,.10),transparent 70%),
+      linear-gradient(165deg,rgba(52,32,86,.90),rgba(20,17,54,.93) 55%,rgba(44,20,62,.95));
+    border:1px solid rgba(255,208,138,.6);border-bottom:none;
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    box-shadow:0 -24px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 90px rgba(255,110,180,.08)}
+  /* gilt inner frame, like a mounted letter */
+  .letter::before{content:"";position:absolute;top:11px;right:11px;bottom:11px;left:11px;inset:11px;z-index:0;pointer-events:none;
+    border:1px solid rgba(255,208,138,.42);border-radius:20px 20px 0 0;
+    box-shadow:inset 0 0 0 1px rgba(255,158,196,.14),inset 0 0 70px rgba(255,110,180,.07)}
+  .letter>*{position:relative;z-index:1}
+  .letter .watermark{position:absolute;z-index:0;right:-84px;top:150px;width:360px;height:360px;
+    opacity:.13;pointer-events:none;color:#ff9ec4}
+  html.js .letter{transform:translate(-50%,112%);opacity:0;pointer-events:none;
+    transition:transform .85s cubic-bezier(.22,1,.3,1),opacity .6s ease}
+  html.js .letter.open{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .letter .grip{width:44px;height:4px;border-radius:4px;margin:0 auto 22px;background:rgba(255,208,138,.5)}
+  .letter .kicker{text-align:center;font-size:11px;letter-spacing:.55em;text-indent:.55em;color:var(--gold)}
+  .letter h2{margin:14px 0 4px;text-align:center;font-family:var(--serif);font-weight:600;
+    font-size:26px;font-size:clamp(24px,6vw,30px);letter-spacing:.3em;text-indent:.3em;color:var(--ink)}
+  .letter .rule{width:72px;height:1px;margin:18px auto 28px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .letter .chapter{margin:0 0 28px}
+  .letter .chapter h3{display:flex;align-items:center;margin:0 0 15px;
+    font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.55em;color:var(--gold)}
+  .letter .chapter h3::before,.letter .chapter h3::after{content:"";flex:1;height:1px}
+  .letter .chapter h3::before{background:linear-gradient(90deg,transparent,rgba(255,208,138,.55))}
+  .letter .chapter h3::after{background:linear-gradient(90deg,rgba(255,208,138,.55),transparent)}
+  .letter .chapter h3 span{text-indent:.55em;white-space:nowrap;margin:0 16px}
+  .letter p{margin:0;font-family:var(--serif);font-size:16.5px;font-size:clamp(16px,4.4vw,18px);
+    line-height:2.08;letter-spacing:.05em;text-indent:2em;text-align:justify;
+    color:rgba(255,247,236,.96)}
+  .letter p .hl{color:var(--pink);font-weight:600} .letter p .hg{color:var(--gold);font-weight:600}
+  html.js .letter .chapter,html.js .letter .sign,html.js .letter .meta{
+    opacity:0;transform:translateY(14px);transition:opacity .95s ease,transform .95s ease}
+  html.js .letter.open .chapter,html.js .letter.open .sign,html.js .letter.open .meta{opacity:1;transform:none}
+  html.js .letter.open .chapter:nth-of-type(1){transition-delay:.3s}
+  html.js .letter.open .chapter:nth-of-type(2){transition-delay:.8s}
+  html.js .letter.open .chapter:nth-of-type(3){transition-delay:1.3s}
+  html.js .letter.open .chapter:nth-of-type(4){transition-delay:1.8s}
+  html.js .letter.open .sign{transition-delay:2.35s}
+  html.js .letter.open .meta{transition-delay:2.65s}
+  .letter .sign{margin-top:32px;display:flex;align-items:center;justify-content:flex-end;
+    font-family:"KaiTi","STKaiti","Kaiti SC",var(--serif);font-size:17.5px;letter-spacing:.12em;
+    color:var(--rose-gold);text-align:right}
+  .letter .seal{display:inline-grid;place-items:center;width:47px;height:47px;flex:none;margin-left:16px;
+    border-radius:8px;background:linear-gradient(145deg,#e01e5a,#a30f2e);color:#fff7ec;
+    font-family:var(--serif);font-size:15px;line-height:1.3;letter-spacing:.2em;text-indent:.2em;
+    transform:rotate(-5deg);
+    box-shadow:0 6px 20px rgba(224,30,90,.45),inset 0 0 0 1.5px rgba(255,247,236,.55)}
+  .letter .meta{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,208,138,.24);
+    text-align:center;font-size:11.5px;letter-spacing:.3em;text-indent:.3em;color:var(--ink-faint);line-height:2}
+  .letter .close{display:block;margin:24px auto 0;min-height:48px;padding:0 34px;border-radius:999px;
+    font-size:14px;letter-spacing:.34em;text-indent:.34em;color:#33101f;font-weight:600;
+    border:1px solid rgba(255,230,205,.75);
+    background:linear-gradient(135deg,#ffe7c4,#ffabc9 60%,#ff6fa5);
+    box-shadow:0 10px 34px rgba(255,111,165,.4)}
+  .letter .close:active{transform:scale(.96)}
+  @media (max-width:520px){.letter{padding-left:26px;padding-right:26px}
+    .letter .watermark{width:280px;height:280px;right:-70px}}
+
+  /* ---------- love segments: wish wall / stars / heart / cards / promise ---------- */
+  .segment{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:36;display:none;flex-direction:column;align-items:center;
+    justify-content:flex-start;text-align:center;overflow-x:hidden;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
+    padding:calc(108px + env(safe-area-inset-top,0px)) 22px calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:radial-gradient(90% 70% at 50% 42%,rgba(20,10,54,.28),rgba(3,4,20,.55) 100%)}
+  .segment.show{display:flex}
+  /* auto margins centre the column when it fits the WeChat viewport and
+     let it scroll when it does not, instead of pushing buttons off-screen */
+  .segment>.seg-title,.segment>.seg-big,.segment>.promise-q{margin-top:auto}
+  .segment>.seg-next{margin-bottom:auto}
+  /* segment text layers sit above the star field; never let them eat taps */
+  .seg-title,.seg-hint,.seg-count,.seg-big,.seg-sub,.promise-q,.promise-result{pointer-events:none}
+  .seg-title{position:relative;z-index:3;font-family:var(--serif);font-size:26px;font-size:clamp(22px,6vw,32px);letter-spacing:.34em;text-indent:.34em;
+    color:var(--ink);text-shadow:0 2px 26px rgba(255,120,190,.65);margin:0}
+  .seg-hint{position:relative;z-index:3;margin:14px 0 0;font-size:13px;letter-spacing:.26em;text-indent:.26em;color:var(--ink-dim);line-height:1.9}
+  .seg-next{position:relative;z-index:3;margin-top:30px;min-height:52px;padding:0 38px;border-radius:999px;font-size:15px;
+    letter-spacing:.3em;text-indent:.3em;color:#33101f;font-weight:600;
+    border:1px solid rgba(255,230,205,.8);
+    background:linear-gradient(135deg,#ffe7c4,#ffabc9 60%,#ff6fa5);
+    box-shadow:0 12px 44px rgba(255,111,165,.5);
+    opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
+  .seg-next.ready{opacity:1;pointer-events:auto;transform:none}
+  .seg-next:active{transform:scale(.96)}
+  .seg-progress{position:fixed;left:50%;transform:translateX(-50%);z-index:37;
+    top:calc(74px + env(safe-area-inset-top,0px));display:none;align-items:center;
+    padding:8px 16px;border-radius:999px;background:rgba(16,14,48,.55);
+    border:1px solid rgba(255,208,138,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .seg-progress.show{display:flex}
+  .seg-progress .dots{display:flex;margin:0 14px}
+  .seg-progress .dots i{width:8px;height:8px;border-radius:50%;margin-right:7px;background:rgba(255,247,236,.28);transition:all .4s ease}
+  .seg-progress .dots i:last-child{margin-right:0}
+  .seg-progress .dots i.on{background:var(--pink);box-shadow:0 0 12px rgba(255,140,200,.95);transform:scale(1.35)}
+  .seg-progress .dots i.done{background:var(--gold)}
+  .seg-progress .name{font-size:12px;letter-spacing:.24em;color:var(--gold);white-space:nowrap}
+  .seg-progress .seg-skip{background:none;border:none;color:var(--ink-dim);font-size:12px;
+    letter-spacing:.2em;padding:4px 2px;white-space:nowrap}
+  /* wish wall */
+  .wish-wall{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;overflow:hidden;pointer-events:none}
+  .wish-wall span{position:absolute;white-space:nowrap;font-family:var(--serif);letter-spacing:.12em;
+    opacity:0;transform:scale(.6);text-shadow:0 0 16px currentColor,0 2px 12px rgba(2,3,16,.85);
+    animation:wishIn 1.1s cubic-bezier(.2,1.4,.4,1) forwards;transition:opacity 1.2s ease}
+  @keyframes wishIn{0%{opacity:0;transform:scale(.5) translateY(18px)}
+    60%{opacity:1;transform:scale(1.12)}
+    100%{opacity:var(--op,1);transform:scale(1)}}
+  .wish-wall.converge span{opacity:.32!important}
+  .seg-big{position:relative;font-family:var(--serif);font-weight:700;
+    font-size:84px;font-size:clamp(64px,19vw,150px);letter-spacing:.16em;text-indent:.16em;line-height:1.15;
+    background:linear-gradient(180deg,#fffaf0 10%,#ffd9b0 42%,#ff9ec4 75%,#ff5d8f 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 44px rgba(255,110,180,.65));
+    opacity:0;transform:scale(.7);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,1.3,.35,1)}
+  .seg-big.show{opacity:1;transform:scale(1)}
+  .seg-sub{position:relative;margin:16px 0 0;font-family:var(--serif);font-size:16px;font-size:clamp(15px,4.4vw,19px);
+    letter-spacing:.3em;text-indent:.3em;color:var(--ink);text-shadow:0 2px 20px rgba(2,3,16,.9);
+    opacity:0;transition:opacity 1s ease .3s}
+  .seg-sub.show{opacity:1}
+  /* light-up stars */
+  .star-field{position:absolute;top:0;right:0;bottom:0;left:0;inset:0}
+  .star-btn{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border:none;background:none;
+    display:grid;place-items:center;color:rgba(255,247,236,.34);transition:color .5s ease,transform .5s ease}
+  .star-btn svg{width:22px;height:22px;filter:drop-shadow(0 0 3px rgba(255,255,255,.25))}
+  .star-btn.lit{color:#ffd166;transform:scale(1.5)}
+  .star-btn.lit svg{filter:drop-shadow(0 0 14px rgba(255,209,102,.95)) drop-shadow(0 0 30px rgba(255,140,200,.7))}
+  .star-phrase{position:absolute;transform:translate(-50%,-150%);white-space:nowrap;pointer-events:none;
+    font-family:var(--serif);font-size:15px;letter-spacing:.14em;color:#ffe9c9;
+    text-shadow:0 0 16px rgba(255,170,90,.9),0 2px 12px rgba(2,3,16,.9);
+    opacity:0;transition:opacity .6s ease,transform .6s ease}
+  .star-phrase.show{opacity:1;transform:translate(-50%,-190%)}
+  .seg-count{position:relative;z-index:3;margin-top:16px;font-size:13px;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+  /* heart charge */
+  .heart-btn{position:relative;margin-top:34px;width:168px;height:168px;border-radius:50%;
+    border:1px solid rgba(255,180,210,.55);background:radial-gradient(circle at 50% 42%,rgba(255,110,180,.30),rgba(24,17,58,.55) 72%);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;
+    box-shadow:0 0 60px rgba(255,90,160,.35),inset 0 0 40px rgba(255,120,190,.22)}
+  .heart-btn svg{position:relative;width:84px;height:84px;transform:scale(var(--charge,1));
+    filter:drop-shadow(0 0 calc(10px + var(--glow,0px)) rgba(255,90,160,.95));
+    transition:transform .12s ease-out}
+  .heart-btn .ring{position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px;border-radius:50%;pointer-events:none;
+    border:3px solid rgba(255,93,143,.35)}
+  @supports (background:conic-gradient(red,blue)) and ((-webkit-mask:radial-gradient(red,blue)) or (mask:radial-gradient(red,blue))){
+    .heart-btn .ring{border:none;
+      background:conic-gradient(#ff5d8f calc(var(--p,0)*1turn),rgba(255,247,236,.14) 0);
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));
+      mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+  }
+  /* flip cards */
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(128px,168px));gap:16px;margin-top:32px;perspective:900px}
+  @media (min-width:760px){.cards{grid-template-columns:repeat(4,168px)}.flip{height:210px}}
+  .flip{height:150px;height:clamp(112px,23vh,172px);background:none;border:none;padding:0;perspective:900px}
+  .flip .inner{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;
+    transition:transform .85s cubic-bezier(.25,1.2,.35,1)}
+  .flip.flipped .inner{transform:rotateY(180deg)}
+  .flip .face{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;border-radius:20px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:18px;backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;border:1px solid var(--glass-line);
+    background:linear-gradient(160deg,rgba(52,32,86,.85),rgba(20,17,54,.92));
+    box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+  .flip .front .big{font-family:var(--serif);font-size:44px;color:var(--pink);margin-bottom:12px;
+    text-shadow:0 0 26px rgba(255,120,190,.8)}
+  .flip .front .tap{font-size:11.5px;letter-spacing:.4em;text-indent:.4em;color:var(--ink-dim)}
+  .flip .back{transform:rotateY(180deg);
+    background:linear-gradient(160deg,rgba(255,170,200,.28),rgba(52,32,86,.9) 70%)}
+  .flip .back .t{font-family:var(--serif);font-size:19px;letter-spacing:.3em;text-indent:.3em;color:var(--gold);margin-bottom:12px}
+  .flip .back .b{font-family:var(--serif);font-size:14.5px;line-height:1.95;letter-spacing:.06em;color:var(--ink)}
+  /* promise */
+  .promise-q{font-family:var(--serif);font-weight:700;font-size:44px;font-size:clamp(34px,10vw,64px);line-height:1.45;
+    letter-spacing:.1em;color:var(--ink);text-shadow:0 4px 40px rgba(255,120,190,.6);margin:0}
+  .promise-q .yr{background:linear-gradient(180deg,#fffaf0,#ffd166 60%,#ff9ec4);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .promise-btns{display:flex;margin-top:33px;flex-wrap:wrap;justify-content:center}
+  .promise-btns button{min-height:62px;margin:9px;padding:0 44px;border-radius:999px;font-size:19px;
+    letter-spacing:.3em;text-indent:.3em;font-family:var(--serif);font-weight:700;color:#33101f;
+    border:1px solid rgba(255,230,205,.85);
+    background:linear-gradient(135deg,#ffe7c4,#ffabc9 60%,#ff6fa5);
+    box-shadow:0 14px 50px rgba(255,111,165,.55);transition:transform .2s ease}
+  .promise-btns button:active{transform:scale(.94)}
+  .promise-btns .better{padding:0 52px;font-size:21px;
+    background:linear-gradient(135deg,#fff3d6,#ffd166 45%,#ff5d8f);
+    box-shadow:0 16px 60px rgba(255,150,90,.65)}
+  .promise-result{margin:34px 0 0;font-family:var(--serif);font-size:19px;font-size:clamp(17px,5vw,22px);
+    letter-spacing:.22em;text-indent:.22em;line-height:2;color:#ffe9c9;
+    text-shadow:0 2px 24px rgba(255,150,90,.7);opacity:0;transform:translateY(10px);
+    transition:opacity .8s ease,transform .8s ease}
+  .promise-result.show{opacity:1;transform:none}
+  body.seg-active .dock,body.seg-active .controls{opacity:0!important;pointer-events:none!important}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (min-width:760px){
+    .letter{bottom:50%;border-radius:28px;border-bottom:1px solid rgba(255,208,138,.6);padding-bottom:36px;max-height:90vh;max-height:90dvh}
+    .letter::before{border-radius:20px}
+    html.js .letter{transform:translate(-50%,calc(50% + 60px))}
+    html.js .letter.open{transform:translate(-50%,50%)}
+    .caption{top:calc(92px + env(safe-area-inset-top,0px))}
+    .dock button{padding:0 30px}
+    .controls{left:auto;right:18px;transform:translateY(-50%);top:50%;bottom:auto;
+      flex-direction:column;align-items:stretch;max-width:none}
+    .controls.show{transform:translateY(-50%)}
+    .controls button{justify-content:flex-start;min-height:42px;padding:0 16px}
+    .help{left:auto;right:150px;transform:translateY(16px);bottom:50%}
+    .help.show{transform:translateY(50%)}
+    .skip{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .toast{bottom:calc(110px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  /* ---- WeChat webview (body.wx): backdrop blur over a full-screen
+     animated canvas is the main jank source in X5/WKWebView and makes
+     buttons feel dead; swap glass for deep solid panels, same palette ---- */
+  body.wx .countdown,body.wx .music-btn,body.wx .dock button:not(.wish),
+  body.wx .skip,body.wx .controls button,body.wx .seg-progress,body.wx .toast{
+    backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,17,54,.86)}
+  body.wx .controls button.on{background:rgba(58,32,86,.92)}
+  body.wx .letter,body.wx .help,body.wx .backdrop,body.wx .heart-btn{
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.wx .letter{background:radial-gradient(90% 46% at 50% 0%,rgba(255,110,180,.22),transparent 70%),
+    linear-gradient(165deg,rgba(52,32,86,.97),rgba(20,17,54,.98) 55%,rgba(44,20,62,.98))}
+  body.wx .help{background:rgba(16,13,48,.95)}
+  body.wx .backdrop{background:rgba(2,3,16,.55)}
+  body.wx .aurora{mix-blend-mode:normal;opacity:.32}
+  /* kernels without backdrop-filter at all: keep panels readable */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .countdown,.music-btn,.dock button:not(.wish),.skip,.controls button,.help,.toast,.seg-progress{
+      background:rgba(20,17,54,.88)}
+    .letter{background:linear-gradient(165deg,rgba(52,32,86,.97),rgba(20,17,54,.98) 55%,rgba(44,20,62,.98))}
+    .backdrop{background:rgba(2,3,16,.62)}
+  }
+  /* kernels without background-clip:text must not get invisible headlines */
+  @supports not ((-webkit-background-clip:text) or (background-clip:text)){
+    .intro h1,.seg-big,.promise-q .yr{color:#ffd9b0;background:none}
+  }
+  .rotate-hint{display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:34;
+    top:calc(64px + env(safe-area-inset-top,0px));padding:7px 16px;border-radius:999px;
+    font-size:12px;letter-spacing:.24em;text-indent:.24em;color:var(--ink-dim);white-space:nowrap;
+    background:rgba(16,14,48,.6);border:1px solid rgba(255,208,138,.35);pointer-events:none}
+  /* short viewports (WeChat nav bar eats height): compress the stage */
+  @media (max-height:680px){
+    .segment{padding-top:calc(92px + env(safe-area-inset-top,0px));
+      padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .seg-hint{margin-top:8px;line-height:1.7}
+    .seg-next{margin-top:20px}
+    .heart-btn{width:140px;height:140px;margin-top:22px}
+    .cards{margin-top:20px}
+    .promise-btns{margin-top:22px}
+    .caption{top:calc(64px + env(safe-area-inset-top,0px))}
+    .intro h1{font-size:30px}
+    .orb{width:56px;height:56px;margin-top:20px}
+    .intro .tap{margin-top:16px}
+  }
+  /* landscape phones: hint + compact bars so nothing is covered */
+  @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+    .rotate-hint{display:block}
+    .intro{padding-bottom:calc(4vh + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .intro .years{font-size:11px}
+    .intro h1{font-size:26px;margin-top:8px}
+    .intro .lede{margin-top:8px;line-height:1.6}
+    .orb{width:44px;height:44px;margin-top:14px}
+    .intro .tap{margin-top:12px}
+    .intro .count{margin-top:8px}
+    .caption{top:calc(64px + env(safe-area-inset-top,0px))}
+    .segment{padding-top:calc(76px + env(safe-area-inset-top,0px))}
+    .seg-progress{top:calc(60px + env(safe-area-inset-top,0px))}
+    .dock{bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .controls{left:50%;right:auto;top:auto;flex-direction:row;align-items:center;
+      transform:translate(-50%,14px);
+      bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .controls.show{transform:translate(-50%,0)}
+    .help{left:50%;right:auto;transform:translate(-50%,16px);
+      bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .help.show{transform:translate(-50%,0)}
+    .skip{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .toast{bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .nebula,.aurora,.orb,.orb::before,.orb::after,.music-btn.hint{animation:none}
+    #wishField span{animation-duration:60s}
+  }
+</style>
+<noscript><style>
+  .intro,.dock,.skip,.toast,.caption,.backdrop,.controls,.help,.restore,.segment,.seg-progress{display:none!important}
+  body{overflow:auto}
+  .letter{position:relative;left:auto;bottom:auto;margin:96px auto 40px;transform:none!important;opacity:1!important}
+  canvas.stage{display:none}
+</style></noscript>
+</head>
+<body>
+  <div class="nebula" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <div id="wishField" aria-hidden="true"></div>
+  <canvas id="gl" class="stage" aria-hidden="true"></canvas>
+  <canvas id="fx" class="stage" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="rotate-hint" aria-hidden="true">竖 屏 观 看 · 效 果 最 佳</div>
+
+  <header class="topbar">
+    <div class="countdown" role="timer" aria-label="跨年倒计时">
+      <span class="label" id="cdLabel">距 2027</span>
+      <span class="value" id="cdValue">-- 天 --:--:--</span>
+    </div>
+    <button class="music-btn" id="musicBtn" type="button" aria-label="播放音乐" aria-pressed="false">
+      <svg class="note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>
+      </svg>
+      <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+  </header>
+
+  <div class="caption" id="caption" aria-live="polite">
+    <div class="main" id="captionMain"></div>
+    <div class="sub" id="captionSub"></div>
+    <div class="rule" aria-hidden="true"></div>
+  </div>
+
+  <section class="intro" id="intro" role="button" tabindex="0" aria-label="轻触开启这片星河">
+    <div class="years">2026 &nbsp;→&nbsp; 2027</div>
+    <h1>跨年夜<br/>有话想对你说</h1>
+    <p class="lede">烟花会散，星河不会。<br/>这一朵玫瑰，只为你开。</p>
+    <div class="orb" aria-hidden="true"></div>
+    <div class="tap">轻 触 开 启</div>
+    <div class="count"><b id="particleCount">数万</b> 颗星尘 · 满天都是想对你说的话</div>
+  </section>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <button class="skip" id="skipBtn" type="button">跳 过 ›</button>
+
+  <div class="help" id="helpPanel" aria-label="控制说明">
+    <h3>这 片 星 河 · 听 你 的</h3>
+    <div class="grid">
+      <div><span>散开 / 聚合</span><kbd>按钮 / 空格</kbd></div>
+      <div><span>拖动旋转</span><kbd>拖动</kbd></div>
+      <div><span>缩放星河</span><kbd>滚轮 / 双指</kbd></div>
+      <div><span>重播变形秀</span><kbd>重看按钮</kbd></div>
+      <div><span>放烟花</span><kbd>点屏幕</kbd></div>
+      <div><span>音乐开关</span><kbd>右上角 ♪</kbd></div>
+      <div><span>切换配色</span><kbd>配色按钮</kbd></div>
+      <div><span>流星雨</span><kbd>流星雨按钮</kbd></div>
+      <div><span>隐藏界面</span><kbd>隐藏按钮</kbd></div>
+      <div><span>心动环节</span><kbd>底部按钮</kbd></div>
+    </div>
+    <div class="foot">电脑端快捷键：空格散开 · R 重播 · F 烟花 · M 音乐 · T 配色 · S 流星雨 · H 隐藏</div>
+  </div>
+
+  <div class="controls" id="controls" aria-label="星河控制">
+    <button id="ctlScatter" type="button" aria-pressed="false">✦ 散开</button>
+    <button id="ctlTheme" type="button"><span class="dot" id="themeDot"></span><span id="themeName">玫瑰金</span></button>
+    <button id="ctlMeteor" type="button" class="on" aria-pressed="true">☄ 流星雨</button>
+    <button id="ctlFire" type="button">✺ 烟花</button>
+    <button id="ctlHelp" type="button" aria-pressed="false">? 玩法</button>
+    <button id="ctlHide" type="button">◐ 隐藏</button>
+  </div>
+  <button class="restore" id="restoreBtn" type="button" aria-label="显示界面">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+
+  <nav class="dock" id="dock" aria-label="互动">
+    <button class="wish" id="wishBtn" type="button">点一点 · 许个愿</button>
+    <button id="loveBtn" type="button">心 动 环 节</button>
+    <button id="letterBtn" type="button">读 信</button>
+    <button id="replayBtn" type="button">重 看</button>
+  </nav>
+
+
+  <div class="seg-progress" id="segProgress" aria-label="心动环节进度">
+    <span class="name" id="segName">祝福满屏</span>
+    <span class="dots" id="segDots"><i></i><i></i><i></i><i></i><i></i></span>
+    <button class="seg-skip" id="segSkip" type="button">跳过 ›</button>
+  </div>
+
+  <section class="segment" id="segWish" aria-label="祝福语铺满屏幕">
+    <div class="wish-wall" id="wishWall" aria-hidden="true"></div>
+    <div class="seg-big" id="wishBig">喜欢你</div>
+    <p class="seg-sub" id="wishSub">满屏的心愿，只汇成这一句</p>
+    <button class="seg-next" type="button">继 续 ›</button>
+  </section>
+
+  <section class="segment" id="segStars" aria-label="点亮星星">
+    <h2 class="seg-title">点 亮 星 星</h2>
+    <p class="seg-hint">每一颗星星里，都藏着一句想对你说的话<br/>点亮 8 颗，送你一场流星雨</p>
+    <div class="seg-count" id="starCount">已点亮 0 / 8</div>
+    <div class="star-field" id="starField"></div>
+    <button class="seg-next" type="button">继 续 ›</button>
+  </section>
+
+  <section class="segment" id="segHeart" aria-label="心动蓄力">
+    <h2 class="seg-title">心 动 蓄 力</h2>
+    <p class="seg-hint" id="heartHint">长按这颗心，把心意攒满<br/>松开的瞬间，为你炸开满天</p>
+    <button class="heart-btn" id="heartBtn" type="button" aria-label="长按爱心蓄力">
+      <span class="ring" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><defs>
+        <linearGradient id="heartGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffb7c9"/><stop offset=".55" stop-color="#ff5d8f"/>
+          <stop offset="1" stop-color="#e01e5a"/></linearGradient></defs>
+        <path fill="url(#heartGrad)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </button>
+    <button class="seg-next" type="button">继 续 ›</button>
+  </section>
+
+  <section class="segment" id="segCards" aria-label="时光卡片">
+    <h2 class="seg-title">时 光 卡 片</h2>
+    <p class="seg-hint">四张卡片，翻开看看<br/>是我们一路走来的心动</p>
+    <div class="cards" id="cards"></div>
+    <button class="seg-next" type="button">继 续 ›</button>
+  </section>
+
+  <section class="segment" id="segPromise" aria-label="跨年约定">
+    <p class="promise-q"><span class="yr">2027</span>，和我一起<br/>好吗？</p>
+    <div class="promise-btns" id="promiseBtns">
+      <button type="button" data-answer="好">好</button>
+      <button type="button" class="better" data-answer="非常好">非 常 好</button>
+    </div>
+    <p class="promise-result" id="promiseResult"></p>
+    <button class="seg-next" type="button">读 信 ›</button>
+  </section>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <article class="letter" id="letter" aria-label="给你的跨年信">
+    <div class="watermark" aria-hidden="true">
+      <svg viewBox="0 0 200 200" width="100%" height="100%"><g fill="none" stroke="currentColor" stroke-width="1.3">
+        <circle cx="100" cy="98" r="90" stroke-dasharray="3 7" opacity=".55"/>
+        <path d="M100 16 C142 34 166 74 155 116 C146 152 124 176 100 182 C76 176 54 152 45 116 C34 74 58 34 100 16 Z"/>
+        <path d="M100 40 C130 54 146 84 137 114 C130 138 115 155 100 159 C85 155 70 138 63 114 C54 84 70 54 100 40 Z"/>
+        <path d="M100 63 C117 73 126 90 121 107 C117 122 109 131 100 133 C91 131 83 122 79 107 C74 90 83 73 100 63 Z"/>
+        <path d="M100 82 C111 82 118 91 116 100 C114 110 105 115 97 111 C89 107 87 97 93 92 C98 87 107 89 108 96"/>
+        <path d="M100 182 C99 190 97 195 93 199"/>
+        <path d="M99 178 C80 173 63 180 52 195 C71 199 90 192 99 178 Z"/>
+        <path d="M101 178 C120 173 137 180 148 195 C129 199 110 192 101 178 Z"/>
+      </g></svg>
+    </div>
+    <div class="grip" aria-hidden="true"></div>
+    <div class="kicker">跨 年 夜 · 星 河 之 下</div>
+    <h2>给你的一封信</h2>
+    <div class="rule" aria-hidden="true"></div>
+    <section class="chapter">
+      <h3><span>开 篇</span></h3>
+      <p>见字如面。写这封信的时候，窗外已经有人在放烟花了。我想了很久，跨年这句话该怎么说——后来觉得，不用想，<span class="hl">实话实说</span>就好。</p>
+    </section>
+    <section class="chapter">
+      <h3><span>心 动</span></h3>
+      <p>这一年过得很快，快到很多事都记不清了。可有你的那些瞬间，我记得清清楚楚：你笑起来的样子，你认真说话的样子，还有每次和你聊天，我都不自觉把手机握得更紧一点。遇见你，是我今年<span class="hl">最幸运</span>的事，没有之一。</p>
+    </section>
+    <section class="chapter">
+      <h3><span>祝 愿</span></h3>
+      <p>新的一年，愿你：眼里有<span class="hg">星河</span>，心里有<span class="hl">玫瑰</span>；想去的地方都能到达，想见的人都在身边；难过的时候有人哄，开心的时候有人陪；所有温柔都落在你身上，所有好运都为你让路。</p>
+    </section>
+    <section class="chapter">
+      <h3><span>约 定</span></h3>
+      <p>往后的每一年，我都想陪你一起数倒计时。不是只在跨年这一天，是每一个普通的日子：天冷提醒你加衣，你累的时候陪你说话，你开心的时候比你还开心。<span class="hg">2027，和我一起，好吗？</span></p>
+    </section>
+    <div class="sign"><span>—— 想陪你跨过每一个新年的人</span><span class="seal" aria-hidden="true">跨<br/>年</span></div>
+    <div class="meta"><span id="letterCount">数万</span> 颗星尘聚成的玫瑰<br/>满天的心愿，只为你一个人亮</div>
+    <button class="close" id="letterClose" type="button">收 好 这 封 信</button>
+  </article>
+
+  <p class="sr-only">跨年信：见字如面。写这封信的时候，窗外已经有人在放烟花了。我想了很久，跨年这句话该怎么说——后来觉得，不用想，实话实说就好。这一年过得很快，可有你的那些瞬间，我记得清清楚楚。遇见你，是我今年最幸运的事，没有之一。新的一年，愿你眼里有星河，心里有玫瑰；想去的地方都能到达，想见的人都在身边；难过的时候有人哄，开心的时候有人陪。往后的每一年，我都想陪你一起数倒计时。2027，和我一起，好吗？——想陪你跨过每一个新年的人。</p>
+<script>
+(function(){
+'use strict';
+/* WeChat in-app browser (Android X5/TBS kernel, iOS WKWebView) gets a
+   dedicated compatibility path: capped DPR, no backdrop blur over the
+   animated canvas, audio-unlock hooks, long-press menu suppression.
+   ?wx=1 forces it for testing; ?canvas2d=1 forces the 2D fallback. */
+var UA=navigator.userAgent||'';
+var IS_WX=/MicroMessenger/i.test(UA)||/[?&]wx=1/.test(location.search);
+var FORCE_2D=/[?&]canvas2d=1/.test(location.search);
+if(IS_WX&&document.body)document.body.classList.add('wx');
+var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ seeded RNG: this galaxy exists exactly once ============ */
+var SEED = 20270101;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rng = mulberry32(SEED);
+function gauss(){var u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function lerp(a,b,t){return a+(b-a)*t;}
+function easeInOut(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+
+/* ============ particle budget: as many as the device can glow with ============ */
+var smallScreen = Math.min(window.innerWidth,window.innerHeight) < 700;
+var MAIN_COUNT   = smallScreen ? 46000 : 88000;
+var GALAXY_COUNT = smallScreen ? 20000 : 38000;
+var TOTAL = MAIN_COUNT + GALAXY_COUNT;
+var totalText = TOTAL.toLocaleString('en-US');
+document.getElementById('particleCount').textContent = totalText;
+document.getElementById('letterCount').textContent = totalText;
+
+/* ============ wish-word starfield: countless blessings & everyday care ============ */
+var WISH_WORDS = [
+  '早点休息','天冷加衣','记得吃早餐','多喝热水','别熬夜了','你笑起来真好看','今天也要开心',
+  '想你了','晚安好梦','照顾好自己','愿你被世界温柔以待','星河滚烫 你是人间理想',
+  '跨年快乐','新年快乐','愿你岁岁欢愉','万事胜意','平安喜乐','好运连连','心想事成',
+  '眼里有星河','心里有玫瑰','身边有我','遇见你真好','你是我今年最幸运的事',
+  '愿所有奔赴都有回响','愿你的笑容比烟花更亮','烦恼清零 快乐翻倍','所求皆所愿',
+  '所行化坦途','三冬暖 春不寒','花开不败 星河长明','所有美好如约而至','年年有余',
+  '被爱包围','勇敢去爱','这一句只想说给你听','记得添衣','胃要暖暖的','别太累了',
+  '累了就歇歇','我陪你','有我在','别一个人扛','慢慢来 我等你','你值得所有美好',
+  '今天的你也闪闪发光','好好吃饭','好好睡觉','多笑笑','少皱眉','愿你无忧无虑',
+  '愿时光清浅 许你安然','愿岁月静好 陪你到老','每一天都闪闪发光','心中有光 脚下有路',
+  '往后每一年都陪你数倒计时','烟花会散 星河不会','这一朵玫瑰只为你开','你是我的偏爱',
+  '你是我的例外','想陪你跨过每一个新年','新的一年 我们一起','愿你被温柔以待',
+  '愿你所得皆所期','愿你所失皆无碍','愿你前程似锦','愿你未来可期','愿你不负时光',
+  '愿你不负自己','晚安 明天见','早安 新的一天','记得想我','我也在想你','抱抱你',
+  '辛苦啦','你已经很棒了','别给自己太大压力','开心最重要','健康最重要','你平安就好'
+];
+(function buildWishField(){
+  var field=document.getElementById('wishField');
+  var colors=['#ffb7c9','#ffd08a','#c8b6ff','#9be7ff','#ff8fab','#ffe5ec','#a7f3d0','#fda4af'];
+  var n=smallScreen?(IS_WX?44:64):104;
+  var wr=mulberry32(SEED^0x9e3779b9);
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<n;i++){
+    var s=document.createElement('span');
+    s.textContent=WISH_WORDS[i%WISH_WORDS.length];
+    var depth=0.25+wr()*1.5;                       /* parallax depth */
+    var size=(9+wr()*11)*(smallScreen?0.8:1.0);
+    if(wr()<0.06)size*=1.45;                       /* a few big near wishes */
+    var lx=wr()*88, ly=wr()*92;
+    /* keep the centre stage clear for the rose and headline */
+    var inCentre=(lx>10&&lx<80&&ly>20&&ly<80);
+    if(inCentre){size*=0.72;}
+    s.style.left=lx+'%';
+    s.style.top=ly+'%';
+    s.style.fontSize=size.toFixed(1)+'px';
+    s.style.color=colors[Math.floor(wr()*colors.length)];
+    s.style.setProperty('--op',((inCentre?0.07:0.13)+wr()*(inCentre?0.16:0.34)).toFixed(2));
+    s.style.setProperty('--depth',depth.toFixed(2));
+    s.style.setProperty('--dur',(9+wr()*14).toFixed(1)+'s');
+    s.style.setProperty('--delay',(-wr()*20).toFixed(1)+'s');
+    frag.appendChild(s);
+  }
+  field.appendChild(frag);
+})();
+
+/* ============ shape generators ============ */
+var TYPE_BLOOM=0, TYPE_STEM=1, TYPE_HALO=2;
+
+/* returns [x,y,z, shade, layer01, u, absV] */
+function rosePoint(type){
+  if(type===TYPE_STEM){
+    if(rng()<0.68){ /* curved stem */
+      var t=Math.pow(rng(),0.9);
+      return [0.40*Math.sin(t*2.1)*t+gauss()*0.04,
+              lerp(-0.92,-2.42,t), -0.32-0.22*t+gauss()*0.04,
+              0.2+t*0.55, 0, t, 0];
+    }
+    var side=rng()<0.5?-1:1, u=rng(), v=(rng()*2-1);
+    return [side*(0.14+u*1.02)*(1-0.25*v*v),
+            -1.58-u*0.4+Math.abs(v)*0.19+0.27*Math.sin(u*Math.PI),
+            -0.34+gauss()*0.03+v*0.09, 0.5+u*0.45, 0, u, Math.abs(v)];
+  }
+  if(type===TYPE_HALO){ /* sparkling stardust shell + orbit ring */
+    if(rng()<0.3){ /* tilted orbit ring around the bloom, like Saturn */
+      var a=rng()*Math.PI*2, rr=2.42+gauss()*0.10;
+      return [Math.cos(a)*rr, 0.32+Math.sin(a)*rr*0.34, Math.sin(a)*rr*0.42-0.34,
+              rng(), 1, rng(), 1];
+    }
+    var th=rng()*Math.PI*2, ph=Math.acos(rng()*2-1), r=2.18+gauss()*0.38;
+    return [r*Math.sin(ph)*Math.cos(th), 0.32+r*Math.cos(ph)*0.82,
+            r*Math.sin(ph)*Math.sin(th)*0.45-0.35, rng(), 1, rng(), 0];
+  }
+  /* six petal layers: deep heart -> rose -> sakura -> gilt rim */
+  var layers=[
+    {n:3, tip:0.47, zb:0.84, zt:0.74, weight:0.06},
+    {n:5, tip:0.75, zb:0.70, zt:0.52, weight:0.12},
+    {n:6, tip:1.06, zb:0.56, zt:0.28, weight:0.18},
+    {n:8, tip:1.37, zb:0.42, zt:0.02, weight:0.22},
+    {n:9, tip:1.48, zb:0.28, zt:-0.26, weight:0.22},
+    {n:11,tip:1.68, zb:0.14, zt:-0.54, weight:0.20}
+  ];
+  var pick=rng(), li=0, acc=0;
+  for(var i=0;i<layers.length;i++){acc+=layers[i].weight;if(pick<=acc){li=i;break;}}
+  var L=layers[li];
+  var petal=Math.floor(rng()*L.n);
+  var step=Math.PI*2/L.n;
+  var u=Math.pow(rng(),0.72);
+  var v=(rng()*2-1); v=Math.sign(v)*Math.pow(Math.abs(v),0.85);
+  var twist=li*0.95;
+  var ang=twist+petal*step+v*step*0.54*(0.25+0.75*u);
+  if(li===0)ang+=u*2.6;                       /* centre bud: tight spiral */
+  if(li===1)ang+=u*1.1;
+  if(li===2)ang+=u*0.45;
+  var radBase=(li===0?0.04:0.18+li*0.03);
+  var ruffle=1+0.05*Math.sin(v*9+li*2)*u;     /* wavy petal rim */
+  var rad=L.tip*(radBase+(1-radBase)*Math.pow(u,0.92))*(1-0.16*v*v)*ruffle*(1+gauss()*0.01);
+  var x=Math.cos(ang)*rad;
+  var y=0.32+Math.sin(ang)*rad*0.96;
+  var z=lerp(L.zb,L.zt,Math.pow(u,1.3))+0.34*v*v*u-0.06*(1-Math.abs(v))
+        +0.05*Math.sin(v*7+u*4)*u+gauss()*0.02;
+  /* shade: dark petal valley -> bright rim; layer pushes hue outward */
+  var shade=clamp(li*0.10+u*0.42+Math.pow(Math.abs(v),3)*0.42-0.08*(1-Math.abs(v))+(rng()-0.5)*0.07,0,1);
+  if(li===0)shade*=0.55;
+  return [x,y,z,shade,li/5,u,Math.abs(v)];
+}
+
+function heartPoint(){
+  if(rng()<0.22){
+    var t=rng()*Math.PI*2, s=Math.sin(t);
+    return [16*s*s*s/9.0+gauss()*0.015,
+            (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/9.0+0.36+gauss()*0.015,
+            gauss()*0.06];
+  }
+  var x,y,f,tries=0;
+  do{
+    x=(rng()*2-1)*1.25; y=(rng()*2-1)*1.25+0.1;
+    var a=x*x+y*y-1; f=a*a*a-x*x*y*y*y; tries++;
+  }while(f>0&&tries<40);
+  var depth=clamp(1-(x*x+y*y)*0.55,0.15,1);
+  return [x*1.54, y*1.54-0.02, (rng()+rng()-1)*0.54*depth];
+}
+
+function textPoints(text,worldW,centerY,fontPx){
+  var c=document.createElement('canvas');
+  c.width=1500;c.height=460;
+  var g=c.getContext('2d');
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+  g.font='700 '+fontPx+'px "Songti SC","STSong","Noto Serif SC","SimSun",serif';
+  try{g.letterSpacing='18px';}catch(e){}
+  g.fillText(text,c.width/2,c.height/2+6);
+  var img=g.getImageData(0,0,c.width,c.height).data;
+  var pts=[],step=3;
+  for(var py=0;py<c.height;py+=step)
+    for(var px=0;px<c.width;px+=step)
+      if(img[(py*c.width+px)*4+3]>140)pts.push([px,py]);
+  for(var i=pts.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var tmp=pts[i];pts[i]=pts[j];pts[j]=tmp;}
+  var worldH=worldW*c.height/c.width;
+  return {pts:pts,map:function(p){
+    return [(p[0]/c.width-0.5)*worldW+gauss()*0.016,
+            centerY+(0.5-p[1]/c.height)*worldH+gauss()*0.016,
+            (rng()+rng()-1)*0.22];
+  }};
+}
+
+function buildMainBuffers(){
+  var rose=new Float32Array(MAIN_COUNT*3);
+  var heart=new Float32Array(MAIN_COUNT*3);
+  var text=new Float32Array(MAIN_COUNT*3);
+  var year=new Float32Array(MAIN_COUNT*3);
+  var rand=new Float32Array(MAIN_COUNT*4);
+  var info=new Float32Array(MAIN_COUNT*4);
+  var scatter=new Float32Array(MAIN_COUNT*3);
+  var textShape=textPoints('新年快乐',3.98,0.32,330);
+  var yearShape=textPoints('2027',3.78,0.34,360);
+  for(var i=0;i<MAIN_COUNT;i++){
+    var r=rng();
+    var type=r<0.90?TYPE_BLOOM:(r<0.94?TYPE_STEM:TYPE_HALO);
+    var p=rosePoint(type);
+    rose.set([p[0],p[1],p[2]],i*3);
+    heart.set(heartPoint(),i*3);
+    if(i%14===13){
+      var a=rng()*Math.PI*2;
+      text.set([Math.cos(a)*2.5,0.32+Math.sin(a)*1.22,gauss()*0.25-0.2],i*3);
+      year.set([Math.cos(a)*2.4,0.34+Math.sin(a)*1.32,gauss()*0.25-0.2],i*3);
+    }else{
+      text.set(textShape.map(textShape.pts[i%textShape.pts.length]),i*3);
+      year.set(yearShape.map(yearShape.pts[i%yearShape.pts.length]),i*3);
+    }
+    var sth=rng()*Math.PI*2, sph=Math.acos(rng()*2-1), sr=2.4+Math.pow(rng(),0.7)*4.2;
+    scatter.set([sr*Math.sin(sph)*Math.cos(sth),
+                 sr*Math.cos(sph)*0.8,
+                 sr*Math.sin(sph)*Math.sin(sth)*0.55-0.6],i*3);
+    var sparkle=rng()<0.06;
+    rand[i*4]  = sparkle?2.4+rng()*1.6:0.8+Math.pow(rng(),1.5)*1.7;
+    rand[i*4+1]= rng();
+    rand[i*4+2]= clamp(p[3]*0.94+rng()*0.06,0,1);
+    rand[i*4+3]= type;
+    info[i*4]  = p[4];            /* layer 0..1 */
+    info[i*4+1]= p[5];            /* petal u */
+    info[i*4+2]= p[6];            /* |v| edge factor */
+    info[i*4+3]= sparkle?1:0;
+  }
+  return {rose:rose,heart:heart,text:text,year:year,rand:rand,info:info,scatter:scatter};
+}
+
+function buildGalaxyBuffer(){
+  var pos=new Float32Array(GALAXY_COUNT*3);
+  var rand=new Float32Array(GALAXY_COUNT*4);
+  var armOffset=rng()*Math.PI*2;
+  var arms=3;
+  for(var i=0;i<GALAXY_COUNT;i++){
+    var x,y,z,kind;
+    var roll=rng();
+    if(roll<0.30){ /* distant starfield */
+      var th=rng()*Math.PI*2, ph=Math.acos(rng()*2-1), rr=6.4+rng()*2.6;
+      x=rr*Math.sin(ph)*Math.cos(th); y=rr*Math.cos(ph)*0.72;
+      z=-2.5-Math.abs(rr*Math.sin(ph)*Math.sin(th))*0.5; kind=1;
+    }else if(roll<0.42){ /* milky-way band sweeping diagonally */
+      var t=(rng()*2-1)*7;
+      var band=gauss()*0.85;
+      x=t*0.86-band*0.5; y=t*0.5+band*0.86; z=-3.1+gauss()*0.5; kind=2;
+    }else{ /* spiral galaxy disk */
+      var arm=Math.floor(rng()*arms);
+      var radius=Math.pow(rng(),0.6)*6.8;
+      var ang=armOffset+arm*(Math.PI*2/arms)+radius*0.42+gauss()*(0.6/(0.7+radius*0.42));
+      var rr2=Math.max(0.05,radius+gauss()*0.42);
+      x=Math.cos(ang)*rr2+gauss()*0.16;
+      y=Math.sin(ang)*rr2*0.56+gauss()*0.16;
+      z=-2.2+gauss()*0.55-radius*0.06; kind=0;
+    }
+    pos.set([x,y,z],i*3);
+    rand[i*4]=0.55+Math.pow(rng(),2)*1.8;
+    rand[i*4+1]=rng();
+    rand[i*4+2]=clamp(Math.sqrt(x*x+y*y)/6.8,0,1);
+    rand[i*4+3]=kind;
+  }
+  return {pos:pos,rand:rand};
+}
+
+/* ============ WebGL (with Canvas 2D fallback for WeChat kernels) ============ */
+var glCanvas=document.getElementById('gl');
+var gl=null;
+function createGL(){
+  if(FORCE_2D)return null;
+  var attrs={alpha:true,antialias:false,depth:false,stencil:false,
+             powerPreference:'high-performance',failIfMajorPerformanceCaveat:false,
+             preserveDrawingBuffer:false};
+  try{
+    return glCanvas.getContext('webgl',attrs)||
+           glCanvas.getContext('experimental-webgl',attrs)||
+           glCanvas.getContext('webgl')||null;
+  }catch(e){return null;}
+}
+gl=createGL();
+
+/* themes: 0 玫瑰金 1 樱花粉 2 星空紫 3 中国红金 */
+var MAIN_VERT=[
+'attribute vec3 aRose;','attribute vec3 aHeart;','attribute vec3 aText;','attribute vec3 aYear;','attribute vec3 aScatter;',
+'attribute vec4 aRand;','attribute vec4 aInfo;',
+'uniform float uTime;','uniform float uMorph;','uniform float uBloom;','uniform float uPulse;',
+'uniform float uSpin;','uniform float uTilt;','uniform vec2 uParallax;',
+'uniform float uScale;','uniform float uAspect;','uniform float uPointScale;',
+'uniform float uTheme;','uniform float uScatter;','uniform float uZoom;',
+'varying vec3 vColor;','varying float vAlpha;','varying float vSpark;',
+'vec3 pickPos(float idx){',
+'  if(idx<0.5)return aRose; if(idx<1.5)return aHeart;',
+'  if(idx<2.5)return aText; if(idx<3.5)return aYear; return aRose;}',
+/* five-stop vivid rose gradient per theme */
+'vec3 roseGrad(float c){',
+'  vec3 c0,c1,c2,c3,c4;',
+'  if(uTheme<0.5){c0=vec3(0.45,0.01,0.14);c1=vec3(0.92,0.05,0.30);c2=vec3(1.0,0.24,0.48);c3=vec3(1.0,0.58,0.70);c4=vec3(1.0,0.85,0.58);}',
+'  else if(uTheme<1.5){c0=vec3(0.62,0.10,0.38);c1=vec3(1.0,0.30,0.58);c2=vec3(1.0,0.52,0.74);c3=vec3(1.0,0.76,0.86);c4=vec3(1.0,0.96,0.90);}',
+'  else if(uTheme<2.5){c0=vec3(0.16,0.02,0.48);c1=vec3(0.48,0.10,0.95);c2=vec3(0.78,0.28,1.0);c3=vec3(1.0,0.52,0.95);c4=vec3(0.62,0.92,1.0);}',
+'  else {c0=vec3(0.50,0.0,0.02);c1=vec3(0.95,0.06,0.08);c2=vec3(1.0,0.30,0.12);c3=vec3(1.0,0.62,0.16);c4=vec3(1.0,0.90,0.42);}',
+'  vec3 col=c0;',
+'  col=mix(col,c1,smoothstep(0.0,0.30,c));',
+'  col=mix(col,c2,smoothstep(0.28,0.55,c));',
+'  col=mix(col,c3,smoothstep(0.53,0.80,c));',
+'  col=mix(col,c4,smoothstep(0.78,1.0,c));',
+'  return col;}',
+'vec3 palette(float idx,float c){',
+'  if(idx<0.5||idx>3.5)return roseGrad(c);',
+'  if(idx<1.5)return mix(roseGrad(0.25),roseGrad(0.95),c);',          /* heart */
+'  if(idx<2.5){',                                                      /* 新年快乐 gold */
+'    vec3 g=mix(vec3(0.98,0.55,0.10),vec3(1.0,0.92,0.62),c);',
+'    if(uTheme>1.5&&uTheme<2.5)g=mix(vec3(0.55,0.75,1.0),vec3(1.0,0.85,1.0),c);',
+'    return g;}',
+'  return mix(roseGrad(0.45),vec3(1.0,0.95,0.80),c*0.8);}',           /* 2027 */
+'void main(){',
+'  float m=uMorph;',
+'  vec3 p; vec3 col; float aMul=1.0;',
+'  float roseFactor=1.0-min(1.0,min(abs(m),abs(m-4.0)));',
+'  if(m<0.0){',
+'    float t=smoothstep(0.0,1.0,m+1.0);',
+'    p=mix(aScatter,aRose,t);',
+'    float sw=sin(3.14159*t)*(1.5+aRand.y);',
+'    float cs=cos(sw),sn=sin(sw); p.xy=mat2(cs,-sn,sn,cs)*p.xy;',
+'    col=mix(vec3(0.55,0.75,1.0),palette(0.0,aRand.z),t); aMul=mix(0.45,1.0,t);',
+'  }else{',
+'    float seg=floor(m); float t=fract(m);',
+'    float e=t*t*t*(t*(t*6.0-15.0)+10.0);',
+'    p=mix(pickPos(seg),pickPos(seg+1.0),e);',
+'    float lift=sin(3.14159*t);',
+'    float sw=lift*(0.9+aRand.y*0.9);',
+'    float cs=cos(sw),sn=sin(sw); p.xy=mat2(cs,-sn,sn,cs)*p.xy;',
+'    p.xy*=1.0+lift*0.32; p.z+=lift*(aRand.y-0.5)*1.6;',
+'    col=mix(palette(seg,aRand.z),palette(seg+1.0,aRand.z),e);',
+'  }',
+/* petal-by-petal unfold: inner layers open first, rims curl back */
+'  if(aRand.w<0.5&&roseFactor>0.001){',
+'    float lp=smoothstep(aInfo.x*0.55,aInfo.x*0.55+0.5,uBloom);',
+'    vec2 center=vec2(0.0,0.32);',
+'    vec2 rel=p.xy-center;',
+'    float curl=(1.0-lp)*(0.9-aInfo.x*0.45);',
+'    float cs=cos(curl),sn=sin(curl);',
+'    rel=mat2(cs,-sn,sn,cs)*rel;',
+'    rel*=mix(0.30,1.0,lp);',
+'    p.xy=center+rel;',
+'    p.z+= (1.0-lp)*0.55 - lp*aInfo.y*aInfo.y*aInfo.x*0.22;',
+'    col*=mix(0.55,1.12,lp);',
+'  }',
+'  if(aRand.w>0.5&&aRand.w<1.5){',           /* emerald stem + leaves */
+'    vec3 green=mix(vec3(0.0,0.32,0.22),vec3(0.16,0.85,0.48),aRand.z);',
+'    if(uTheme>2.5)green=mix(vec3(0.0,0.42,0.18),vec3(0.35,0.95,0.30),aRand.z);',
+'    col=mix(col,green,roseFactor*0.95);',
+'  }',
+'  if(aRand.w>1.5){',                        /* halo: gold / pink / cyan sparkles */
+'    vec3 halo=aRand.y<0.4?vec3(1.0,0.78,0.35):(aRand.y<0.75?vec3(1.0,0.45,0.75):vec3(0.45,0.85,1.0));',
+'    col=mix(col,halo,roseFactor*0.85);',
+'  }',
+/* scatter / assemble (space bar) */
+'  if(uScatter>0.001){',
+'    float se=uScatter*uScatter*(3.0-2.0*uScatter);',
+'    vec3 sp=aScatter*(1.0+0.12*sin(uTime*0.7+aRand.y*20.0));',
+'    float sw=se*(1.2+aRand.y*1.4);',
+'    float cs=cos(sw),sn=sin(sw); sp.xy=mat2(cs,-sn,sn,cs)*sp.xy;',
+'    p=mix(p,sp,se);',
+'    vec3 star=mix(vec3(0.5,0.8,1.0),vec3(1.0,0.6,0.85),aRand.y);',
+'    col=mix(col,star,se*0.75);',
+'  }',
+'  p*=1.0+uPulse*0.05;',
+'  float breathe=1.0+0.013*sin(uTime*0.9+aRand.y*6.28318); p*=breathe;',
+'  float cy=cos(uSpin),sy=sin(uSpin);',
+'  p.xz=mat2(cy,-sy,sy,cy)*p.xz;',
+'  float tilt=uTilt+uParallax.y;',
+'  float cx=cos(tilt),sx=sin(tilt);',
+'  p.yz=mat2(cx,-sx,sx,cx)*p.yz;',
+'  p.x+=uParallax.x*0.35;',
+'  float persp=1.0/(1.0-p.z*0.075);',
+'  vec2 clip=vec2(p.x*uScale/uAspect,p.y*uScale)*persp*uZoom;',
+'  gl_Position=vec4(clip,p.z*0.05,1.0);',
+'  float tw=0.78+0.42*sin(uTime*(1.2+aRand.y*2.4)+aRand.y*40.0);',
+'  float bloomPt=1.0-step(0.5,aRand.w);',
+'  gl_PointSize=aRand.x*uPointScale*persp*(0.75+0.45*uZoom)*(1.0+0.20*roseFactor*bloomPt);',
+'  float shadeBoost=0.62+0.42*aRand.z+0.30*aInfo.z*aInfo.y;',  /* rim highlight */
+'  vColor=col*shadeBoost;',
+'  vAlpha=clamp(tw,0.25,1.0)*0.27*aMul;',
+'  vSpark=aInfo.w;',
+'}'].join('\n');
+
+var GALAXY_VERT=[
+'attribute vec3 aPos;','attribute vec4 aRand;',
+'uniform float uTime;','uniform float uScale;','uniform float uAspect;',
+'uniform float uPointScale;','uniform vec2 uParallax;','uniform float uGlow;',
+'uniform float uTheme;','uniform float uZoom;','uniform float uSpin;',
+'varying vec3 vColor;','varying float vAlpha;','varying float vSpark;',
+'void main(){',
+'  vec3 p=aPos;',
+'  if(aRand.w<0.5){',
+'    float rot=uTime*0.018+uSpin*0.22; float cs=cos(rot),sn=sin(rot);',
+'    p.xy=mat2(cs,-sn,sn,cs)*p.xy;',
+'  }',
+'  p.x+=uParallax.x*0.16; p.y+=uParallax.y*0.12;',
+'  float persp=1.0/(1.0-p.z*0.045);',
+'  vec2 clip=vec2(p.x*uScale/uAspect,p.y*uScale)*persp*mix(1.0,uZoom,0.45);',
+'  gl_Position=vec4(clip,0.5,1.0);',
+'  vec3 core=vec3(1.0,0.72,0.55);',
+'  vec3 mid=vec3(0.85,0.38,1.0);',
+'  vec3 edge=vec3(0.25,0.55,1.0);',
+'  if(uTheme>2.5){core=vec3(1.0,0.65,0.25);mid=vec3(1.0,0.25,0.15);edge=vec3(0.75,0.15,0.45);}',
+'  else if(uTheme>1.5){core=vec3(0.85,0.65,1.0);mid=vec3(0.55,0.3,1.0);edge=vec3(0.15,0.7,1.0);}',
+'  else if(uTheme>0.5){core=vec3(1.0,0.8,0.85);mid=vec3(1.0,0.5,0.75);edge=vec3(0.65,0.5,1.0);}',
+'  vec3 col=aRand.z<0.45?mix(core,mid,aRand.z/0.45):mix(mid,edge,(aRand.z-0.45)/0.55);',
+'  if(aRand.w>1.5)col=mix(vec3(0.85,0.92,1.0),vec3(1.0,0.75,0.9),aRand.y);',   /* milky band */
+'  else if(aRand.w>0.5)col=mix(vec3(0.85,0.92,1.0),vec3(1.0,0.88,0.7),aRand.y);',
+'  float tw=0.6+0.5*sin(uTime*(0.8+aRand.y*2.0)+aRand.y*50.0);',
+'  gl_PointSize=aRand.x*uPointScale*persp;',
+'  vColor=col*0.95; vAlpha=tw*uGlow*(aRand.w>0.5?0.55:0.68); vSpark=0.0;',
+'}'].join('\n');
+
+/* bloom-style fragment: white-hot core + wide coloured halo */
+var FRAG=[
+'precision mediump float;',
+'varying vec3 vColor;','varying float vAlpha;','varying float vSpark;',
+'void main(){',
+'  vec2 d=gl_PointCoord-0.5;',
+'  float r2=dot(d,d);',
+'  if(r2>0.25)discard;',
+'  float halo=pow(smoothstep(0.25,0.0,r2),1.4);',
+'  float core=pow(smoothstep(0.06,0.0,r2),1.2);',
+'  vec3 col=vColor*(halo*0.9+core*0.55)+vec3(1.0,0.97,0.92)*core*(0.16+vSpark*0.6);',
+'  float a=(halo*0.8+core*0.55)*vAlpha;',
+'  gl_FragColor=vec4(col*vAlpha,a);',
+'}'].join('\n');
+
+function makeProgram(vs){
+  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(s));return s;}
+  var pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FRAG));
+  gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){
+    console.warn(gl.getProgramInfoLog(pr));return null;
+  }
+  var uni={},n=gl.getProgramParameter(pr,gl.ACTIVE_UNIFORMS);
+  for(var i=0;i<n;i++){var info=gl.getActiveUniform(pr,i);uni[info.name]=gl.getUniformLocation(pr,info.name);}
+  return {prog:pr,uni:uni};
+}
+function buffer(data){
+  var b=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  return b;
+}
+function attrib(prog,name,buf,size){
+  var loc=gl.getAttribLocation(prog,name);
+  if(loc<0)return;
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);
+}
+
+var mainProg=null,galaxyProg=null,mainBufs=null,galaxyBufs=null;
+/* CPU copies always exist: they also power the Canvas 2D fallback */
+var mb=buildMainBuffers();
+var gb=buildGalaxyBuffer();
+var useGL=false,SOFT_GL=false,MAX_POINT=64;
+function initGL(){
+  if(!gl)return false;
+  try{
+    var dbg=gl.getExtension('WEBGL_debug_renderer_info');
+    if(dbg){
+      var renderer=String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)||'');
+      if(/swiftshader|llvmpipe|software/i.test(renderer))SOFT_GL=true;
+    }
+    var range=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+    if(range&&range[1])MAX_POINT=range[1];
+    mainProg=makeProgram(MAIN_VERT);
+    galaxyProg=makeProgram(GALAXY_VERT);
+    if(!mainProg||!galaxyProg)return false;
+    mainBufs={rose:buffer(mb.rose),heart:buffer(mb.heart),text:buffer(mb.text),
+              year:buffer(mb.year),rand:buffer(mb.rand),info:buffer(mb.info),scatter:buffer(mb.scatter)};
+    galaxyBufs={pos:buffer(gb.pos),rand:buffer(gb.rand)};
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE,gl.ONE);
+    return true;
+  }catch(e){return false;}
+}
+useGL=initGL();
+if(!useGL)gl=null;
+/* WeChat may kill the WebGL context when switching chats: drop to the
+   Canvas 2D rose instantly, rebuild GL if the context comes back */
+glCanvas.addEventListener('webglcontextlost',function(e){
+  e.preventDefault();useGL=false;
+});
+glCanvas.addEventListener('webglcontextrestored',function(){
+  useGL=initGL();
+});
+
+/* animation + control state */
+var state={
+  morph:-1, bloom:0.12, pulse:0, spin:0, spinSpeed:0.05, tilt:-0.32,
+  parallaxX:0, parallaxY:0, targetPX:0, targetPY:0,
+  galaxyGlow:0.85, drawFactor:SOFT_GL?0.55:1, dprScale:SOFT_GL?0.6:(IS_WX?0.9:1),
+  scatter:0, scattered:false, theme:0, zoom:1, zoomTarget:1,
+  userRotY:0, userRotX:0, rotVelY:0, meteors:true
+};
+var tweens=[];
+function tween(dur,onUpdate,onDone,ease){
+  var tw={start:performance.now(),dur:dur*1000,onUpdate:onUpdate,onDone:onDone,
+          ease:ease||easeInOut,dead:false};
+  tweens.push(tw);return tw;
+}
+function stepTweens(now){
+  for(var i=tweens.length-1;i>=0;i--){
+    var tw=tweens[i];
+    if(tw.dead){tweens.splice(i,1);continue;}
+    var t=clamp((now-tw.start)/tw.dur,0,1);
+    tw.onUpdate(tw.ease(t),t);
+    if(t>=1){tweens.splice(i,1);if(tw.onDone)tw.onDone();}
+  }
+}
+function tweenProp(obj,key,to,dur,ease){
+  var from=obj[key];
+  return tween(dur,function(e){obj[key]=lerp(from,to,e);},null,ease);
+}
+function wait(sec){return new Promise(function(res){setTimeout(res,sec*1000);});}
+function animateMorph(to,dur){
+  var from=state.morph;
+  return new Promise(function(res){
+    tween(dur,function(e){state.morph=lerp(from,to,e);},res);
+  });
+}
+
+/* ============ render loop + adaptive quality ============ */
+var fxCanvas=document.getElementById('fx');
+var fx=fxCanvas.getContext('2d');
+var W=0,H=0,DPR=1,lastRW=0,lastRH=0;
+function resize(){
+  W=window.innerWidth;H=window.innerHeight;
+  lastRW=W;lastRH=H;
+  /* WeChat webviews report DPR up to 3+; cap harder there so the
+     additive particle pass stays smooth on mid-range GPUs */
+  DPR=Math.min(window.devicePixelRatio||1,IS_WX?1.6:2)*state.dprScale;
+  glCanvas.width=Math.round(W*DPR);glCanvas.height=Math.round(H*DPR);
+  fxCanvas.width=Math.round(W*DPR);fxCanvas.height=Math.round(H*DPR);
+  fx.setTransform(DPR,0,0,DPR,0,0);
+  if(gl)gl.viewport(0,0,glCanvas.width,glCanvas.height);
+}
+/* WeChat shows/hides its bars while interacting, firing bursts of
+   resize events; debounce and ignore no-op changes so the canvases
+   are not reallocated mid-gesture (100vh jump) */
+var resizeTimer=null;
+function queueResize(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    if(Math.abs(window.innerWidth-lastRW)<2&&Math.abs(window.innerHeight-lastRH)<2)return;
+    resize();
+  },120);
+}
+var startTime=performance.now();
+var lastPXVar=999,lastPYVar=999;
+var lastFrame=startTime,frameAcc=0,frameN=0,adaptCooldown=0;
+function render(now){
+  requestAnimationFrame(render);
+  var dt=Math.min(0.05,(now-lastFrame)/1000);lastFrame=now;
+  stepTweens(now);
+  state.spin+=state.spinSpeed*dt*(reduced?0.35:1);
+  if(!dragging){state.userRotY+=state.rotVelY*dt;state.rotVelY*=Math.pow(0.12,dt);}
+  state.zoom=lerp(state.zoom,state.zoomTarget,0.08);
+  state.parallaxX=lerp(state.parallaxX,state.targetPX,0.045);
+  state.parallaxY=lerp(state.parallaxY,state.targetPY,0.045);
+  var pxv=Math.round(state.parallaxX*-14*2)/2, pyv=Math.round(state.parallaxY*-10*2)/2;
+  if(pxv!==lastPXVar||pyv!==lastPYVar){
+    lastPXVar=pxv;lastPYVar=pyv;
+    document.documentElement.style.setProperty('--px',pxv+'px');
+    document.documentElement.style.setProperty('--py',pyv+'px');
+  }
+  state.pulse*=Math.pow(0.12,dt);
+  if(useGL&&gl){
+    var aspect=W/Math.max(1,H);
+    var scale=0.44*clamp(aspect/0.98,0.52,1);
+    var pointScale=Math.min(DPR,2)*clamp(H/760,0.78,1.3)*1.5;
+    if(pointScale*5>MAX_POINT)pointScale=MAX_POINT/5; /* some X5 GPUs cap point size */
+    gl.clearColor(0,0,0,0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    var t=(now-startTime)/1000;
+    gl.useProgram(galaxyProg.prog);
+    attrib(galaxyProg.prog,'aPos',galaxyBufs.pos,3);
+    attrib(galaxyProg.prog,'aRand',galaxyBufs.rand,4);
+    gl.uniform1f(galaxyProg.uni.uTime,t);
+    gl.uniform1f(galaxyProg.uni.uScale,scale*0.94);
+    gl.uniform1f(galaxyProg.uni.uAspect,aspect);
+    gl.uniform1f(galaxyProg.uni.uPointScale,pointScale*0.66);
+    gl.uniform2f(galaxyProg.uni.uParallax,state.parallaxX,state.parallaxY);
+    gl.uniform1f(galaxyProg.uni.uGlow,state.galaxyGlow);
+    gl.uniform1f(galaxyProg.uni.uTheme,state.theme);
+    gl.uniform1f(galaxyProg.uni.uZoom,state.zoom);
+    gl.uniform1f(galaxyProg.uni.uSpin,state.spin+state.userRotY);
+    gl.drawArrays(gl.POINTS,0,Math.floor(GALAXY_COUNT*state.drawFactor));
+    gl.useProgram(mainProg.prog);
+    attrib(mainProg.prog,'aRose',mainBufs.rose,3);
+    attrib(mainProg.prog,'aHeart',mainBufs.heart,3);
+    attrib(mainProg.prog,'aText',mainBufs.text,3);
+    attrib(mainProg.prog,'aYear',mainBufs.year,3);
+    attrib(mainProg.prog,'aRand',mainBufs.rand,4);
+    attrib(mainProg.prog,'aInfo',mainBufs.info,4);
+    attrib(mainProg.prog,'aScatter',mainBufs.scatter,3);
+    gl.uniform1f(mainProg.uni.uTime,t);
+    gl.uniform1f(mainProg.uni.uMorph,state.morph);
+    gl.uniform1f(mainProg.uni.uBloom,state.bloom);
+    gl.uniform1f(mainProg.uni.uPulse,state.pulse);
+    gl.uniform1f(mainProg.uni.uSpin,state.spin+state.userRotY);
+    gl.uniform1f(mainProg.uni.uTilt,state.tilt+state.userRotX);
+    gl.uniform2f(mainProg.uni.uParallax,state.parallaxX,state.parallaxY);
+    gl.uniform1f(mainProg.uni.uScale,scale);
+    gl.uniform1f(mainProg.uni.uAspect,aspect);
+    gl.uniform1f(mainProg.uni.uPointScale,pointScale);
+    gl.uniform1f(mainProg.uni.uTheme,state.theme);
+    gl.uniform1f(mainProg.uni.uScatter,state.scatter);
+    gl.uniform1f(mainProg.uni.uZoom,state.zoom);
+    gl.drawArrays(gl.POINTS,0,Math.floor(MAIN_COUNT*state.drawFactor));
+  }
+  drawFx(dt);
+  frameAcc+=dt;frameN++;
+  if(now>adaptCooldown&&frameN>=(IS_WX?45:70)){
+    var avg=frameAcc/frameN;frameAcc=0;frameN=0;
+    if(avg>(IS_WX?0.023:0.025)){
+      if(state.dprScale>0.5){state.dprScale=Math.max(0.5,state.dprScale-0.14);resize();}
+      else if(state.drawFactor>0.35){state.drawFactor=Math.max(0.35,state.drawFactor-0.13);}
+      adaptCooldown=now+1800;
+    }else if(avg<0.013&&state.drawFactor<1&&!SOFT_GL){
+      state.drawFactor=Math.min(1,state.drawFactor+0.08); /* recover after a rough patch */
+      adaptCooldown=now+3000;
+    }
+  }
+}
+
+/* ============ fireworks + meteors + petals (Canvas 2D) ============ */
+var rockets=[],sparks=[],petals=[],meteors=[],flashes=[];
+var FW_PALETTES=[
+  ['#ffd166','#ff5d8f','#fff3d6','#ff2e63'],
+  ['#ff8fab','#ffc2d1','#ffe5ec','#ff5d8f'],
+  ['#c8b6ff','#e0aaff','#ffd6ff','#7b2ff7'],
+  ['#ffe29a','#ffb703','#fff8e1','#fb8500'],
+  ['#4cc9f0','#c8b6ff','#ff8fab','#80ffdb'],
+  ['#ff2e63','#ff9770','#ffd670','#e9ff70']
+];
+function launchFirework(tx,ty,paletteIdx,big,kind){
+  var pal=FW_PALETTES[paletteIdx!=null?paletteIdx:Math.floor(Math.random()*FW_PALETTES.length)];
+  rockets.push({x:tx+(Math.random()-0.5)*30,y:H+10,tx:tx,ty:ty,
+    vx:(Math.random()-0.5)*0.6,vy:-(H-ty)*0.030-7.2,pal:pal,big:!!big,kind:kind||null});
+}
+function explode(r){
+  var kind=r.kind==='heart'?0.05:Math.random();
+  var n=r.big?520:340;
+  var speedBase=(r.big?1.65:1.32)*(Math.min(W,H)/560+0.62);
+  flashes.push({x:r.x,y:r.y,r:(r.big?340:240)*(Math.min(W,H)/620+0.6),life:1,color:r.pal[0]});
+  if(typeof boomSound==='function')boomSound(r.big);
+  var i,a,sp;
+  if(kind<0.16){
+    for(i=0;i<n;i++){
+      var t=(i/n)*Math.PI*2,s=Math.sin(t);
+      sparks.push(mkSpark(r,r.x,r.y,16*s*s*s*0.21*speedBase,
+        -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*0.21*speedBase,110+Math.random()*50,0.028));
+    }
+  }else if(kind<0.28){
+    var tilt=(Math.random()-0.5)*0.9;
+    for(i=0;i<n;i++){
+      a=(i/n)*Math.PI*2;sp=4.6*speedBase;
+      sparks.push(mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp*Math.cos(tilt),85+Math.random()*40,0.03));
+    }
+    for(i=0;i<n/2;i++){ /* inner ring, second colour layer */
+      a=(i/(n/2))*Math.PI*2;sp=2.7*speedBase;
+      sparks.push(mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp*Math.cos(tilt),80+Math.random()*36,0.03));
+    }
+  }else if(kind<0.42){
+    for(i=0;i<n;i++){
+      a=Math.random()*Math.PI*2;sp=(0.7+Math.pow(Math.random(),0.6)*4.3)*speedBase;
+      var s1=mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp,160+Math.random()*90,0.045);
+      s1.willow=true;sparks.push(s1);
+    }
+  }else if(kind<0.54){ /* crossette: mother-and-child sub-bursts */
+    for(i=0;i<n*0.55;i++){
+      a=Math.random()*Math.PI*2;sp=(1.6+Math.random()*2.2)*speedBase;
+      var s3=mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp,44+Math.random()*20,0.03);
+      s3.split=true;sparks.push(s3);
+    }
+  }else if(kind<0.66){ /* palm: thick golden fronds */
+    for(i=0;i<n*0.55;i++){
+      a=Math.random()*Math.PI*2;sp=(3.4+Math.random()*1.8)*speedBase;
+      var s4=mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp,130+Math.random()*70,0.052);
+      s4.size*=2.3;s4.willow=true;s4.color=Math.random()<0.7?'#ffd166':r.pal[1];sparks.push(s4);
+    }
+  }else if(kind<0.80){ /* chrysanthemum: dense sphere, crackling tips */
+    for(i=0;i<n*1.25;i++){
+      a=Math.random()*Math.PI*2;sp=Math.pow(Math.random(),0.32)*5.0*speedBase;
+      var s5=mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp,92+Math.random()*50,0.030);
+      if(Math.random()<0.35)s5.split=true;
+      sparks.push(s5);
+    }
+  }else{ /* peony */
+    for(i=0;i<n;i++){
+      a=Math.random()*Math.PI*2;sp=Math.pow(Math.random(),0.45)*5.2*speedBase;
+      sparks.push(mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp,88+Math.random()*60,0.032));
+    }
+  }
+  for(i=0;i<70;i++){
+    a=Math.random()*Math.PI*2;sp=Math.random()*1.6*speedBase;
+    var s2=mkSpark(r,r.x,r.y,Math.cos(a)*sp,Math.sin(a)*sp,36+Math.random()*32,0.05);
+    s2.crackle=true;s2.color='#ffffff';sparks.push(s2);
+  }
+  state.pulse=Math.max(state.pulse,0.55);
+}
+function mkSpark(r,x,y,vx,vy,life,grav){
+  return {x:x,y:y,px:x,py:y,vx:vx,vy:vy,life:life,maxLife:life,grav:grav,
+          color:r.pal[Math.floor(Math.random()*r.pal.length)],
+          size:1.6+Math.random()*2.2,tw:Math.random()*Math.PI*2};
+}
+function salvo(count,big){
+  if(reduced)count=Math.ceil(count/2);
+  for(var i=0;i<count;i++){
+    (function(i){
+      setTimeout(function(){
+        launchFirework(W*(0.06+Math.random()*0.88),H*(0.08+Math.random()*0.38),null,big?i%3!==2:i%2===0);
+      },i*135+Math.random()*100);
+    })(i);
+  }
+}
+function goldRain(){
+  for(var i=0;i<110;i++){
+    sparks.push({x:Math.random()*W,y:-10-Math.random()*H*0.35,px:0,py:0,
+      vx:(Math.random()-0.5)*0.5,vy:1.1+Math.random()*1.7,
+      life:200+Math.random()*140,maxLife:340,grav:0.006,
+      color:['#ffd166','#ff8fab','#c8b6ff','#80ffdb'][Math.floor(Math.random()*4)],
+      size:1.1+Math.random()*1.8,tw:Math.random()*Math.PI*2,rain:true});
+  }
+}
+function dropPetals(n){
+  for(var i=0;i<n;i++){
+    petals.push({x:Math.random()*W,y:-24-Math.random()*H*0.25,
+      vx:(Math.random()-0.5)*0.7,vy:0.65+Math.random()*0.95,
+      rot:Math.random()*Math.PI*2,vr:(Math.random()-0.5)*0.05,
+      sway:Math.random()*Math.PI*2,swaySp:0.008+Math.random()*0.014,
+      size:7+Math.random()*9,
+      color:['rgba(255,143,171,','rgba(255,183,201,','rgba(255,93,143,','rgba(255,209,220,'][Math.floor(Math.random()*4)],
+      alpha:0.55+Math.random()*0.4});
+  }
+  if(petals.length>110)petals.splice(0,petals.length-110);
+}
+/* meteors: frequent, colourful, long glowing tails */
+var METEOR_COLORS=[['#ffffff','#ff8fab'],['#ffffff','#ffd166'],['#ffffff','#4cc9f0'],
+                   ['#ffffff','#c8b6ff'],['#ffffff','#80ffdb']];
+function spawnMeteor(big){
+  var fromLeft=Math.random()<0.72;
+  var sx=fromLeft?W*(0.25+Math.random()*0.75):W*(0.05+Math.random()*0.5);
+  var sy=H*(Math.random()*0.32);
+  var ang=(fromLeft?Math.PI:0)+(0.42+Math.random()*0.3)*(fromLeft?1:1);
+  var speed=(big?11:7.5)+Math.random()*5;
+  var dirx=fromLeft?-Math.cos(0.5+Math.random()*0.25):Math.cos(0.5+Math.random()*0.25);
+  var diry=Math.sin(0.5+Math.random()*0.25);
+  var c=METEOR_COLORS[Math.floor(Math.random()*METEOR_COLORS.length)];
+  meteors.push({x:sx,y:sy,vx:dirx*speed,vy:diry*speed,
+    len:(big?260:150)+Math.random()*160,life:1,decay:0.006+Math.random()*0.006,
+    head:c[0],tail:c[1],size:big?3.2:2.1});
+}
+function drawFx(dt){
+  var step=clamp(dt*60,0.4,2.2);
+  fx.clearRect(0,0,W,H);
+  if(!useGL)drawFallback();
+  fx.globalCompositeOperation='lighter';
+  fx.lineCap='round';
+  var i,r,s,m;
+  /* meteors */
+  for(i=meteors.length-1;i>=0;i--){
+    m=meteors[i];
+    m.x+=m.vx*step;m.y+=m.vy*step;m.life-=m.decay*step;
+    if(m.life<=0||m.x<-320||m.x>W+320||m.y>H+120){meteors.splice(i,1);continue;}
+    var mag=Math.sqrt(m.vx*m.vx+m.vy*m.vy);
+    var tx=m.x-m.vx/mag*m.len, ty=m.y-m.vy/mag*m.len;
+    var grad=fx.createLinearGradient(m.x,m.y,tx,ty);
+    grad.addColorStop(0,m.head);grad.addColorStop(0.25,m.tail);grad.addColorStop(1,'rgba(0,0,0,0)');
+    fx.globalAlpha=clamp(m.life,0,1)*0.95;
+    fx.strokeStyle=grad;fx.lineWidth=m.size;
+    fx.beginPath();fx.moveTo(tx,ty);fx.lineTo(m.x,m.y);fx.stroke();
+    fx.lineWidth=m.size*2.6;fx.globalAlpha=clamp(m.life,0,1)*0.22;
+    fx.beginPath();fx.moveTo(tx,ty);fx.lineTo(m.x,m.y);fx.stroke();
+    var hg=fx.createRadialGradient(m.x,m.y,0,m.x,m.y,m.size*6);
+    hg.addColorStop(0,'rgba(255,255,255,0.95)');hg.addColorStop(0.4,m.tail);hg.addColorStop(1,'rgba(0,0,0,0)');
+    fx.globalAlpha=clamp(m.life,0,1);
+    fx.fillStyle=hg;
+    fx.beginPath();fx.arc(m.x,m.y,m.size*6,0,Math.PI*2);fx.fill();
+    if(Math.random()<0.6){
+      sparks.push({x:m.x,y:m.y,px:m.x,py:m.y,vx:(Math.random()-0.5)*0.5,vy:(Math.random()-0.5)*0.5,
+        life:26+Math.random()*20,maxLife:46,grav:0,color:m.tail,size:1+Math.random(),tw:Math.random()*6});
+    }
+  }
+  fx.globalAlpha=1;
+  for(i=flashes.length-1;i>=0;i--){ /* explosion flash lights up the galaxy */
+    var fl=flashes[i];
+    fl.life-=0.045*step;
+    if(fl.life<=0){flashes.splice(i,1);continue;}
+    var fg=fx.createRadialGradient(fl.x,fl.y,0,fl.x,fl.y,fl.r*(1.6-fl.life*0.6));
+    fg.addColorStop(0,'rgba(255,255,255,'+(0.55*fl.life).toFixed(3)+')');
+    fg.addColorStop(0.35,fl.color);
+    fg.addColorStop(1,'rgba(0,0,0,0)');
+    fx.globalAlpha=0.19*fl.life;
+    fx.fillStyle=fg;
+    fx.beginPath();fx.arc(fl.x,fl.y,fl.r*(1.6-fl.life*0.6),0,Math.PI*2);fx.fill();
+  }
+  fx.globalAlpha=1;
+  for(i=rockets.length-1;i>=0;i--){
+    r=rockets[i];
+    var px=r.x,py=r.y;
+    r.x+=r.vx*step;r.y+=r.vy*step;r.vy+=0.055*step;
+    if(Math.random()<0.9){
+      sparks.push({x:r.x+(Math.random()-0.5)*3,y:r.y+4,px:r.x,py:r.y+4,
+        vx:(Math.random()-0.5)*0.4,vy:0.8+Math.random()*0.7,
+        life:24+Math.random()*18,maxLife:42,grav:0.01,
+        color:'#ffd166',size:1+Math.random(),tw:Math.random()*6});
+    }
+    fx.strokeStyle='rgba(255,231,200,0.95)';fx.lineWidth=2.2;
+    fx.beginPath();fx.moveTo(px,py);fx.lineTo(r.x,r.y);fx.stroke();
+    if(r.y<=r.ty||r.vy>=-0.6){explode(r);rockets.splice(i,1);}
+  }
+  for(i=sparks.length-1;i>=0;i--){
+    s=sparks[i];
+    s.px=s.x;s.py=s.y;
+    var drag=s.willow?0.986:0.978;
+    s.vx*=Math.pow(drag,step);s.vy=s.vy*Math.pow(drag,step)+s.grav*step;
+    s.x+=s.vx*step;s.y+=s.vy*step;
+    s.life-=step;s.tw+=0.32*step;
+    if(s.split&&s.life<14){
+      s.split=false;
+      for(var k=0;k<5;k++){
+        var a2=(k/5)*Math.PI*2+Math.random();
+        sparks.push({x:s.x,y:s.y,px:s.x,py:s.y,vx:Math.cos(a2)*1.5,vy:Math.sin(a2)*1.5,
+          life:30+Math.random()*18,maxLife:48,grav:0.03,color:s.color,
+          size:1.1+Math.random(),tw:Math.random()*6});
+      }
+    }
+    if(s.life<=0||s.y>H+30){sparks.splice(i,1);continue;}
+    var fade=clamp(s.life/s.maxLife,0,1);
+    var twinkle=0.65+0.35*Math.sin(s.tw);
+    if(s.crackle&&Math.random()<0.4)continue;
+    fx.globalAlpha=fade*twinkle;
+    fx.strokeStyle=s.color;
+    fx.lineWidth=s.size*(s.willow?1.0:1.35);
+    fx.beginPath();
+    fx.moveTo(s.rain?s.x:s.px-(s.x-s.px)*(s.willow?3.8:2.1),
+              s.rain?s.y-8:s.py-(s.y-s.py)*(s.willow?3.8:2.1));
+    fx.lineTo(s.x,s.y);fx.stroke();
+  }
+  fx.globalAlpha=1;
+  fx.globalCompositeOperation='source-over';
+  for(i=petals.length-1;i>=0;i--){
+    var p=petals[i];
+    p.sway+=p.swaySp*step*8;
+    p.x+=(p.vx+Math.sin(p.sway)*0.55)*step;
+    p.y+=p.vy*step;p.rot+=p.vr*step;
+    if(p.y>H+30){petals.splice(i,1);continue;}
+    fx.save();fx.translate(p.x,p.y);fx.rotate(p.rot);
+    fx.scale(0.55+0.45*Math.abs(Math.sin(p.sway*0.7)),1);
+    fx.fillStyle=p.color+p.alpha+')';
+    fx.beginPath();
+    fx.moveTo(0,-p.size);
+    fx.bezierCurveTo(p.size*0.85,-p.size*0.45,p.size*0.6,p.size*0.65,0,p.size);
+    fx.bezierCurveTo(-p.size*0.6,p.size*0.65,-p.size*0.85,-p.size*0.45,0,-p.size);
+    fx.fill();
+    fx.strokeStyle='rgba(255,225,235,0.4)';fx.lineWidth=0.7;
+    fx.beginPath();fx.moveTo(0,-p.size*0.8);fx.lineTo(0,p.size*0.8);fx.stroke();
+    fx.restore();
+  }
+  var sparkCap=IS_WX?3800:5600;
+  if(sparks.length>sparkCap)sparks.splice(0,sparks.length-sparkCap);
+}
+
+/* ============ Canvas 2D fallback: the same rose without WebGL ============
+   Same shapes, morphs, scatter, themes and drag-rotate as the shader,
+   drawn as glowing sprites. Runs when WeChat's kernel has no WebGL,
+   the shader fails to link, or the context is lost mid-show. */
+function fbSmooth(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+function fbMix3(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+var FB_STOPS=[ /* five-stop rose gradient per theme, mirroring the shader */
+  [[115,3,36],[235,13,77],[255,61,122],[255,148,179],[255,217,148]],
+  [[158,26,97],[255,77,148],[255,133,189],[255,194,219],[255,245,230]],
+  [[41,5,122],[122,26,242],[199,71,255],[255,133,242],[158,235,255]],
+  [[128,0,5],[242,15,20],[255,77,31],[255,158,41],[255,230,107]]
+];
+var FB_STOPS_AT=[0,0.3,0.55,0.8,1];
+var FB_GALAXY=[ /* core / mid / edge per theme */
+  [[255,184,140],[217,97,255],[64,140,255]],
+  [[255,204,217],[255,128,191],[166,128,255]],
+  [[217,166,255],[140,77,255],[38,179,255]],
+  [[255,166,64],[255,64,38],[191,38,115]]
+];
+function fbGrad(c,theme){
+  var stops=FB_STOPS[theme]||FB_STOPS[0];
+  c=clamp(c,0,1);
+  for(var i=1;i<5;i++){
+    if(c<=FB_STOPS_AT[i]){
+      var t=(c-FB_STOPS_AT[i-1])/(FB_STOPS_AT[i]-FB_STOPS_AT[i-1]);
+      return fbMix3(stops[i-1],stops[i],t);
+    }
+  }
+  return stops[4];
+}
+function fbPalette(shape,c,theme){
+  if(shape<=0||shape>=4)return fbGrad(c,theme);
+  if(shape===1)return fbMix3(fbGrad(0.25,theme),fbGrad(0.95,theme),c);
+  if(shape===2){
+    return theme===2?fbMix3([140,191,255],[255,217,255],c)
+                     :fbMix3([250,140,26],[255,235,158],c);
+  }
+  return fbMix3(fbGrad(0.45,theme),[255,242,204],c*0.8);
+}
+function fbShapeArr(idx){
+  return idx===1?mb.heart:idx===2?mb.text:idx===3?mb.year:mb.rose;
+}
+var fbMainIdx=[],fbGalIdx=[];
+(function fbInit(){
+  var i,stride;
+  stride=Math.max(1,Math.floor(MAIN_COUNT/(smallScreen?2100:3400)));
+  for(i=0;i<MAIN_COUNT;i+=stride)fbMainIdx.push(i);
+  stride=Math.max(1,Math.floor(GALAXY_COUNT/(smallScreen?800:1200)));
+  for(i=0;i<GALAXY_COUNT;i+=stride)fbGalIdx.push(i);
+})();
+var fbSprites={};
+function fbSprite(r,g,b){
+  var key=(r>>5)+'-'+(g>>5)+'-'+(b>>5);
+  var s=fbSprites[key];
+  if(s)return s;
+  s=document.createElement('canvas');s.width=s.height=48;
+  var g2=s.getContext('2d');
+  var grad=g2.createRadialGradient(24,24,0,24,24,24);
+  grad.addColorStop(0,'rgba(255,252,245,0.95)');
+  grad.addColorStop(0.22,'rgba('+r+','+g+','+b+',0.85)');
+  grad.addColorStop(0.55,'rgba('+r+','+g+','+b+',0.28)');
+  grad.addColorStop(1,'rgba('+r+','+g+','+b+',0)');
+  g2.fillStyle=grad;g2.fillRect(0,0,48,48);
+  fbSprites[key]=s; /* key is 3x3-bit quantized: cache is bounded at 512 */
+  return s;
+}
+function drawFallback(){
+  var t=(performance.now()-startTime)/1000;
+  var aspect=W/Math.max(1,H);
+  var scale=0.44*clamp(aspect/0.98,0.52,1);
+  var unit=scale*H/2, cx=W/2, cy=H/2;
+  var pointScale=clamp(H/760,0.78,1.3)*1.5;
+  var theme=state.theme;
+  fx.globalCompositeOperation='lighter';
+  /* galaxy */
+  var gal=FB_GALAXY[theme]||FB_GALAXY[0];
+  var rot=t*0.018+(state.spin+state.userRotY)*0.22;
+  var rcs=Math.cos(rot),rsn=Math.sin(rot);
+  var zoomMix=lerp(1,state.zoom,0.45);
+  var idx,x,y,z,gi,mi;
+  for(gi=0;gi<fbGalIdx.length;gi++){
+    idx=fbGalIdx[gi];
+    x=gb.pos[idx*3];y=gb.pos[idx*3+1];z=gb.pos[idx*3+2];
+    var kind=gb.rand[idx*4+3],phase=gb.rand[idx*4+1],rad=gb.rand[idx*4+2];
+    if(kind<0.5){var gx=x*rcs+y*rsn,gy=-x*rsn+y*rcs;x=gx;y=gy;}
+    x+=state.parallaxX*0.16;y+=state.parallaxY*0.12;
+    var persp=1/(1-z*0.045);
+    var sx=cx+x*unit*0.94*persp*zoomMix;
+    var sy=cy-y*unit*0.94*persp*zoomMix;
+    if(sx<-30||sx>W+30||sy<-30||sy>H+30)continue;
+    var col;
+    if(kind>1.5)col=fbMix3([217,235,255],[255,191,230],phase);
+    else if(kind>0.5)col=fbMix3([217,235,255],[255,224,179],phase);
+    else col=rad<0.45?fbMix3(gal[0],gal[1],rad/0.45):fbMix3(gal[1],gal[2],(rad-0.45)/0.55);
+    var tw=0.6+0.5*Math.sin(t*(0.8+phase*2)+phase*50);
+    fx.globalAlpha=clamp(tw,0,1.1)*state.galaxyGlow*(kind>0.5?0.30:0.38);
+    var sz=gb.rand[idx*4]*pointScale*0.66*persp*3.6;
+    fx.drawImage(fbSprite(col[0]|0,col[1]|0,col[2]|0),sx-sz/2,sy-sz/2,sz,sz);
+  }
+  /* main shape: rose -> heart -> 新年快乐 -> 2027 -> rose */
+  var m=state.morph;
+  var roseFactor=1-Math.min(1,Math.min(Math.abs(m),Math.abs(m-4)));
+  var seg=0,mt=0,arrA=mb.rose,arrB=mb.rose;
+  if(m>=0){
+    if(m>=4){seg=4;mt=0;}
+    else{seg=Math.floor(m);mt=m-seg;}
+    arrA=fbShapeArr(seg);arrB=fbShapeArr(seg+1);
+  }
+  var me=mt*mt*mt*(mt*(mt*6-15)+10);
+  var lift=Math.sin(Math.PI*mt);
+  var spin=state.spin+state.userRotY;
+  var scy=Math.cos(spin),ssy=Math.sin(spin);
+  var tilt=state.tilt+state.userRotX+state.parallaxY;
+  var tcx=Math.cos(tilt),tsx=Math.sin(tilt);
+  var scatterE=state.scatter*state.scatter*(3-2*state.scatter);
+  for(mi=0;mi<fbMainIdx.length;mi++){
+    idx=fbMainIdx[mi];
+    var i3=idx*3,i4=idx*4;
+    var size=mb.rand[i4],ph=mb.rand[i4+1],shade=mb.rand[i4+2],type=mb.rand[i4+3];
+    var layer=mb.info[i4],pu=mb.info[i4+1],edge=mb.info[i4+2];
+    var px,py,pz,col2,aMul=1;
+    if(m<0){
+      var tt=fbSmooth(0,1,m+1);
+      px=lerp(mb.scatter[i3],mb.rose[i3],tt);
+      py=lerp(mb.scatter[i3+1],mb.rose[i3+1],tt);
+      pz=lerp(mb.scatter[i3+2],mb.rose[i3+2],tt);
+      var sw=Math.sin(Math.PI*tt)*(1.5+ph);
+      var cs=Math.cos(sw),sn=Math.sin(sw);
+      var rx=px*cs+py*sn;py=-px*sn+py*cs;px=rx;
+      col2=fbMix3([140,191,255],fbPalette(0,shade,theme),tt);
+      aMul=lerp(0.45,1,tt);
+    }else{
+      px=lerp(arrA[i3],arrB[i3],me);
+      py=lerp(arrA[i3+1],arrB[i3+1],me);
+      pz=lerp(arrA[i3+2],arrB[i3+2],me);
+      var sw2=lift*(0.9+ph*0.9);
+      var cs2=Math.cos(sw2),sn2=Math.sin(sw2);
+      var rx2=px*cs2+py*sn2;py=-px*sn2+py*cs2;px=rx2;
+      px*=1+lift*0.32;py*=1+lift*0.32;
+      pz+=lift*(ph-0.5)*1.6;
+      col2=fbMix3(fbPalette(seg,shade,theme),fbPalette(seg+1,shade,theme),me);
+    }
+    var bright=1;
+    if(type<0.5&&roseFactor>0.001){ /* petal-by-petal unfold */
+      var lp=fbSmooth(layer*0.55,layer*0.55+0.5,state.bloom);
+      var relx=px,rely=py-0.32;
+      var curl=(1-lp)*(0.9-layer*0.45);
+      var cc=Math.cos(curl),sc=Math.sin(curl);
+      var qx=relx*cc+rely*sc,qy=-relx*sc+rely*cc;
+      var bs=lerp(0.30,1,lp);
+      px=qx*bs;py=0.32+qy*bs;
+      pz+=(1-lp)*0.55-lp*pu*pu*layer*0.22;
+      bright=lerp(0.55,1.12,lp);
+    }
+    if(type>0.5&&type<1.5){ /* emerald stem + leaves */
+      var green=theme===3?fbMix3([0,107,46],[89,242,77],shade)
+                           :fbMix3([0,82,56],[41,217,122],shade);
+      col2=fbMix3(col2,green,roseFactor*0.95);
+    }else if(type>1.5){ /* halo sparkles */
+      var halo=ph<0.4?[255,199,89]:(ph<0.75?[255,115,191]:[115,217,255]);
+      col2=fbMix3(col2,halo,roseFactor*0.85);
+    }
+    if(scatterE>0.001){ /* scatter / assemble */
+      var spf=1+0.12*Math.sin(t*0.7+ph*20);
+      var spx=mb.scatter[i3]*spf,spy=mb.scatter[i3+1]*spf,spz=mb.scatter[i3+2];
+      var sw3=scatterE*(1.2+ph*1.4);
+      var cs3=Math.cos(sw3),sn3=Math.sin(sw3);
+      var rx3=spx*cs3+spy*sn3;spy=-spx*sn3+spy*cs3;spx=rx3;
+      px=lerp(px,spx,scatterE);py=lerp(py,spy,scatterE);pz=lerp(pz,spz,scatterE);
+      col2=fbMix3(col2,fbMix3([128,204,255],[255,153,217],ph),scatterE*0.75);
+    }
+    var breathe=(1+state.pulse*0.05)*(1+0.013*Math.sin(t*0.9+ph*6.28318));
+    px*=breathe;py*=breathe;pz*=breathe;
+    var xz=px*scy+pz*ssy;pz=-px*ssy+pz*scy;px=xz;
+    var yz=py*tcx+pz*tsx;pz=-py*tsx+pz*tcx;py=yz;
+    px+=state.parallaxX*0.35;
+    var persp2=1/(1-pz*0.075);
+    var sx2=cx+px*unit*persp2*state.zoom;
+    var sy2=cy-py*unit*persp2*state.zoom;
+    if(sx2<-40||sx2>W+40||sy2<-40||sy2>H+40)continue;
+    var tw2=clamp(0.78+0.42*Math.sin(t*(1.2+ph*2.4)+ph*40),0.25,1);
+    var boost=(0.62+0.42*shade+0.30*edge*pu)*bright;
+    fx.globalAlpha=clamp(tw2*0.36*aMul*boost,0,0.8);
+    var sz2=size*pointScale*persp2*(0.75+0.45*state.zoom)*(1+0.2*roseFactor*(type<0.5?1:0))*4.6;
+    fx.drawImage(fbSprite(clamp(col2[0]*boost,0,255)|0,
+                          clamp(col2[1]*boost,0,255)|0,
+                          clamp(col2[2]*boost,0,255)|0),
+                 sx2-sz2/2,sy2-sz2/2,sz2,sz2);
+  }
+  fx.globalAlpha=1;
+}
+
+/* ============ UI refs ============ */
+var intro=document.getElementById('intro');
+var dock=document.getElementById('dock');
+var controls=document.getElementById('controls');
+var helpPanel=document.getElementById('helpPanel');
+var skipBtn=document.getElementById('skipBtn');
+var caption=document.getElementById('caption');
+var captionMain=document.getElementById('captionMain');
+var captionSub=document.getElementById('captionSub');
+var toast=document.getElementById('toast');
+var letter=document.getElementById('letter');
+var backdrop=document.getElementById('backdrop');
+var musicBtn=document.getElementById('musicBtn');
+
+var captionTimer=null;
+function showCaption(main,sub){
+  caption.classList.remove('show');
+  clearTimeout(captionTimer);
+  captionTimer=setTimeout(function(){
+    captionMain.textContent=main||'';
+    captionSub.textContent=sub||'';
+    captionMain.style.display=main?'':'none';
+    captionSub.style.display=sub?'':'none';
+    if(main||sub)caption.classList.add('show');
+  },main?420:0);
+}
+function hideCaption(){caption.classList.remove('show');}
+var toastTimer=null;
+function showToast(text){
+  toast.textContent=text;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toast.classList.remove('show');},4200);
+}
+function openLetter(){letter.classList.add('open');backdrop.classList.add('show');letter.scrollTop=0;}
+function closeLetter(){letter.classList.remove('open');backdrop.classList.remove('show');}
+document.getElementById('letterBtn').addEventListener('click',function(e){e.stopPropagation();openLetter();});
+document.getElementById('letterClose').addEventListener('click',closeLetter);
+backdrop.addEventListener('click',closeLetter);
+
+/* ============ the show ============ */
+var started=false,showToken=0,letterAutoOpened=false;
+function setStage(spinSpeed,tilt){
+  tweenProp(state,'spinSpeed',spinSpeed,1.6);
+  tweenProp(state,'tilt',tilt,1.6);
+}
+function faceFront(){
+  var target=Math.round((state.spin+state.userRotY)/(Math.PI*2))*Math.PI*2-state.userRotY;
+  tweenProp(state,'spin',target,1.8);
+  tweenProp(state,'userRotX',0,1.8);
+}
+async function runShow(token){
+  function alive(){return token===showToken;}
+  skipBtn.classList.add('show');
+  setStage(0.03,-0.52);faceFront();
+  tweenProp(state,'galaxyGlow',1,2.4);
+  tweenProp(state,'scatter',0,1.2);state.scattered=false;syncScatterBtn();
+  showCaption('星 河 玫 瑰','为 你 种 下 的 一 朵');
+  salvo(6,false);spawnMeteor(true);
+  state.bloom=0.1;
+  await animateMorph(0,2.9);if(!alive())return;
+  tween(3.4,function(e){state.bloom=lerp(0.1,1,e);});   /* petals unfold layer by layer */
+  dropPetals(20);
+  await wait(4.2);if(!alive())return;
+  setStage(0.10,-0.10);
+  showCaption('有 些 心 跳','藏 也 藏 不 住');
+  salvo(4,false);
+  await animateMorph(1,2.5);if(!alive())return;
+  state.pulse=1;
+  await wait(2.9);if(!alive())return;
+  setStage(0.0,-0.04);faceFront();
+  showCaption('','愿 你 岁 岁 欢 愉 · 万 事 胜 意');
+  salvo(5,true);spawnMeteor(true);
+  await animateMorph(2,2.5);if(!alive())return;
+  await wait(3.1);if(!alive())return;
+  showCaption('','新 的 故 事 · 正 在 开 始');
+  salvo(5,false);
+  await animateMorph(3,2.5);if(!alive())return;
+  await wait(2.9);if(!alive())return;
+  setStage(0.03,-0.52);faceFront();
+  showCaption('跨 年 快 乐','往 后 每 一 年 · 都 想 陪 你 数 倒 计 时');
+  state.bloom=0.35;
+  await animateMorph(4,2.7);if(!alive())return;
+  state.morph=0;state.pulse=1;
+  tween(2.6,function(e){state.bloom=lerp(0.35,1,e);});
+  salvo(11,true);goldRain();dropPetals(36);spawnMeteor(true);
+  setTimeout(function(){spawnMeteor(true);},700);
+  skipBtn.classList.remove('show');
+  await wait(3.0);if(!alive())return;
+  hideCaption();
+  await runSegments(token);if(!alive())return;
+  letterAutoOpened=true;openLetter();
+}
+function startShow(){
+  if(started)return;
+  started=true;
+  intro.classList.add('gone');
+  dock.classList.add('show');
+  controls.classList.add('show');
+  musicBtn.classList.add('hint');
+  setTimeout(function(){musicBtn.classList.remove('hint');},9000);
+  runShow(++showToken);
+}
+intro.addEventListener('click',startShow);
+intro.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();startShow();}
+});
+/* WeChat tap: also start on touchend so a swallowed click can never
+   leave the intro stuck (startShow is idempotent) */
+var introTouch=null;
+intro.addEventListener('touchstart',function(e){
+  var t=e.changedTouches[0];introTouch={x:t.clientX,y:t.clientY};
+},{passive:true});
+intro.addEventListener('touchend',function(e){
+  if(!introTouch)return;
+  var t=e.changedTouches[0];
+  var moved=Math.hypot(t.clientX-introTouch.x,t.clientY-introTouch.y);
+  introTouch=null;
+  if(moved<12&&!started){e.preventDefault();startShow();}
+},{passive:false});
+function replay(){
+  closeLetter();hideCaption();hideSegments();segSkipped=true;finishSeg();
+  showToken++;
+  tweens.forEach(function(t){t.dead=true;});
+  var token=showToken;
+  animateMorph(-1,1.5).then(function(){
+    if(token!==showToken)return;
+    runShow(++showToken);
+  });
+}
+skipBtn.addEventListener('click',function(e){
+  e.stopPropagation();
+  state.spinSpeed=0.03;state.tilt=-0.52;state.galaxyGlow=1;
+  salvo(8,true);goldRain();dropPetals(28);
+  enterSegments();
+});
+document.getElementById('replayBtn').addEventListener('click',function(e){e.stopPropagation();replay();});
+
+
+/* ============ love segments (viral-format inspired, original build) ============
+   祝福满屏 -> 点亮星星 -> 心动蓄力 -> 时光卡片 -> 跨年约定 -> 读信
+   (item 5 from the user is still open — add a segment here when it lands) */
+var SEG_NAMES=['祝福满屏','点亮星星','心动蓄力','时光卡片','跨年约定'];
+var SEG_IDS=['segWish','segStars','segHeart','segCards','segPromise'];
+var segProgress=document.getElementById('segProgress');
+var segName=document.getElementById('segName');
+var segDots=document.getElementById('segDots').children;
+var segResolve=null,segSkipped=false,segTimers=[];
+function segLater(fn,ms){segTimers.push(setTimeout(fn,ms));}
+function clearSegTimers(){segTimers.forEach(clearTimeout);segTimers=[];}
+function showSegment(idx){
+  SEG_IDS.forEach(function(id,i){
+    document.getElementById(id).classList.toggle('show',i===idx);
+  });
+  segName.textContent=SEG_NAMES[idx];
+  for(var i=0;i<segDots.length;i++){
+    segDots[i].className=i<idx?'done':(i===idx?'on':'');
+  }
+}
+function hideSegments(){
+  SEG_IDS.forEach(function(id){document.getElementById(id).classList.remove('show');});
+  segProgress.classList.remove('show');
+  document.body.classList.remove('seg-active');
+  clearSegTimers();
+}
+function waitSegNext(segEl){
+  return new Promise(function(res){
+    segResolve=res;
+    var btn=segEl.querySelector('.seg-next');
+    btn.onclick=function(e){e.stopPropagation();finishSeg();};
+  });
+}
+function finishSeg(){
+  clearSegTimers();
+  if(segResolve){var r=segResolve;segResolve=null;r();}
+}
+document.getElementById('segSkip').addEventListener('click',function(e){
+  e.stopPropagation();segSkipped=true;finishSeg();
+});
+function segNextBtn(id){return document.getElementById(id).querySelector('.seg-next');}
+
+/* --- a) blessings flood the whole screen, then converge to 喜欢你 --- */
+function setupWishWall(){
+  var wall=document.getElementById('wishWall');
+  var big=document.getElementById('wishBig');
+  var sub=document.getElementById('wishSub');
+  wall.innerHTML='';wall.classList.remove('converge');
+  big.classList.remove('show');sub.classList.remove('show');
+  segNextBtn('segWish').classList.remove('ready');
+  var colors=['#ffb7c9','#ffd08a','#c8b6ff','#9be7ff','#ff8fab','#ffe5ec','#a7f3d0','#fda4af','#fff3d6'];
+  var words=WISH_WORDS.concat(['喜欢你','好喜欢你','只喜欢你','想和你在一起','你是我的人间理想']);
+  var n=smallScreen?(IS_WX?72:96):140;
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<n;i++){
+    var sp=document.createElement('span');
+    sp.textContent=words[i%words.length];
+    var size=(11+Math.random()*17)*(smallScreen?0.85:1.1);
+    if(Math.random()<0.08)size*=1.6;
+    sp.style.left=(Math.random()*90)+'%';
+    sp.style.top=(Math.random()*94)+'%';
+    sp.style.fontSize=size.toFixed(1)+'px';
+    sp.style.color=colors[Math.floor(Math.random()*colors.length)];
+    sp.style.setProperty('--op',(0.55+Math.random()*0.45).toFixed(2));
+    sp.style.animationDelay=(Math.random()*2.4).toFixed(2)+'s';
+    frag.appendChild(sp);
+  }
+  wall.appendChild(frag);
+  salvo(5,true);spawnMeteor(true);
+  segLater(function(){
+    wall.classList.add('converge');
+    big.classList.add('show');sub.classList.add('show');
+    salvo(6,true);goldRain();dropPetals(24);state.pulse=1;
+  },3400);
+  segLater(function(){segNextBtn('segWish').classList.add('ready');},4200);
+  segLater(function(){finishSeg();},11000); /* gentle auto-advance */
+}
+
+/* --- b) tap the dim stars: each lights up with a love line --- */
+var STAR_LINES=[
+  '遇见你，是我今年最幸运的事','你笑起来，星星都自愧不如','想把全世界的温柔都给你',
+  '天冷加衣，我的心一直暖着你','别熬夜了，梦里也要见我','你是我藏在星河里的秘密',
+  '每一天，都想和你说早安','累了就靠过来，我在','你的名字，是我最喜欢的两个字',
+  '想陪你走过每一个四季','你一出现，烦恼都清零了','好好吃饭，好好被我喜欢',
+  '星河滚烫，你是人间理想','往后余生，风雪是你，平淡也是你'
+];
+function setupStars(){
+  var field=document.getElementById('starField');
+  var count=document.getElementById('starCount');
+  field.innerHTML='';
+  segNextBtn('segStars').classList.remove('ready');
+  var lit=0,need=8,done=false;
+  count.textContent='已点亮 0 / '+need;
+  var starSvg='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
+  for(var i=0;i<14;i++){
+    (function(i){
+      var b=document.createElement('button');
+      b.type='button';b.className='star-btn';
+      b.setAttribute('aria-label','点亮第 '+(i+1)+' 颗星星');
+      /* scatter in a loose ring/grid, clear of title (top) and button (bottom) */
+      var col=i%5,row=Math.floor(i/5);
+      b.style.left=(12+col*19+(Math.random()*8-4))+'%';
+      b.style.top=(34+row*17+(Math.random()*6-3))+'%';
+      b.innerHTML=starSvg;
+      var phrase=document.createElement('span');
+      phrase.className='star-phrase';
+      phrase.textContent=STAR_LINES[i%STAR_LINES.length];
+      phrase.style.left=b.style.left;phrase.style.top=b.style.top;
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        field.querySelectorAll('.star-phrase.show').forEach(function(el){el.classList.remove('show');});
+        phrase.classList.add('show');
+        if(!b.classList.contains('lit')){
+          b.classList.add('lit');lit++;
+          count.textContent='已点亮 '+lit+' / '+need;
+          var rect=b.getBoundingClientRect();
+          launchFirework(rect.left+26,Math.max(80,rect.top),null,false);
+          dropPetals(4);
+          if(lit>=need&&!done){
+            done=true;
+            count.textContent='星星都为你亮了 ✦';
+            for(var k=0;k<6;k++)(function(k){setTimeout(function(){spawnMeteor(true);},k*260);})(k);
+            salvo(9,true);goldRain();dropPetals(30);state.pulse=1;
+            segNextBtn('segStars').classList.add('ready');
+          }
+        }
+      });
+      field.appendChild(b);field.appendChild(phrase);
+    })(i);
+  }
+}
+
+/* --- c) hold the heart to charge, release for a sky full of hearts --- */
+function setupHeart(){
+  var btn=document.getElementById('heartBtn');
+  var hint=document.getElementById('heartHint');
+  segNextBtn('segHeart').classList.remove('ready');
+  hint.innerHTML='长按这颗心，把心意攒满<br/>松开的瞬间，为你炸开满天';
+  var charge=0,base=0,holding=false,done=false,raf=null,last=0;
+  function paint(){
+    btn.style.setProperty('--p',charge.toFixed(3));
+    btn.style.setProperty('--charge',(1+charge*0.85).toFixed(3));
+    btn.style.setProperty('--glow',(charge*46).toFixed(1)+'px');
+  }
+  charge=0;paint();
+  function loop(now){
+    if(!holding)return;
+    var dt=Math.min(0.05,(now-last)/1000);last=now;
+    charge=clamp(charge+dt/1.7,0,1);paint();
+    if(Math.random()<charge*0.5)dropPetals(1);
+    if(charge>=1)hint.textContent='满了！松开它——';
+    raf=requestAnimationFrame(loop);
+  }
+  btn.onpointerdown=function(e){
+    e.preventDefault();e.stopPropagation();
+    holding=true;last=performance.now();charge=base;
+    try{btn.setPointerCapture(e.pointerId);}catch(err){}
+    raf=requestAnimationFrame(loop);
+  };
+  function release(e){
+    if(!holding)return;
+    holding=false;if(raf)cancelAnimationFrame(raf);
+    if(charge>0.42){
+      var power=charge;
+      launchFirework(W/2,H*0.30,1,true,'heart');
+      setTimeout(function(){launchFirework(W*0.24,H*0.24,0,true,'heart');},300);
+      setTimeout(function(){launchFirework(W*0.76,H*0.24,4,true,'heart');},600);
+      salvo(Math.round(5+power*7),true);goldRain();dropPetals(36);
+      state.pulse=1;spawnMeteor(true);
+      hint.innerHTML=power>0.92?'心意全满，一点不剩地给你。':'这颗心，跳得全是因为你。';
+      if(!done){done=true;segNextBtn('segHeart').classList.add('ready');}
+      base=0;
+    }else{ /* taps accumulate too, for anyone who taps instead of holding */
+      base=Math.min(0.9,base+0.36);charge=base;paint();
+      hint.innerHTML=base>0.42?'攒够了，再点一下放出来——':'心意在攒了，再点两下，或者长按攒满';
+      return;
+    }
+    charge=0;paint();
+  }
+  btn.onpointerup=release;
+  btn.onpointercancel=release;
+  if(!window.PointerEvent){ /* older X5 kernels: same hold logic via touch */
+    btn.ontouchstart=btn.onpointerdown;
+    btn.ontouchend=release;
+    btn.ontouchcancel=release;
+  }
+  btn.onkeydown=function(e){
+    if((e.key===' '||e.key==='Enter')&&!holding&&!e.repeat){
+      e.preventDefault();holding=true;last=performance.now();charge=base;
+      raf=requestAnimationFrame(loop);
+    }
+  };
+  btn.onkeyup=function(e){
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();release(e);}
+  };
+}
+
+/* --- d) flip the time cards --- */
+var CARD_DATA=[
+  {front:'初',title:'初 见',body:'人群里多看了你一眼，<br/>从此星河都有了方向。'},
+  {front:'动',title:'心 动',body:'你一笑，我的心跳<br/>就藏也藏不住了。'},
+  {front:'念',title:'想 念',body:'天冷加衣、早点休息——<br/>这些话，每天都想对你说。'},
+  {front:'约',title:'跨 年 之 约',body:'新的一年，想站在你身边，<br/>一起数最后十秒。'}
+];
+function setupCards(){
+  var wrap=document.getElementById('cards');
+  wrap.innerHTML='';
+  segNextBtn('segCards').classList.remove('ready');
+  var flipped=0;
+  CARD_DATA.forEach(function(c){
+    var b=document.createElement('button');
+    b.type='button';b.className='flip';
+    b.setAttribute('aria-label','翻开卡片：'+c.title);
+    b.innerHTML='<span class="inner">'+
+      '<span class="face front"><span class="big">'+c.front+'</span><span class="tap">点 开 看</span></span>'+
+      '<span class="face back"><span class="t">'+c.title+'</span><span class="b">'+c.body+'</span></span>'+
+      '</span>';
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(b.classList.contains('flipped'))return;
+      b.classList.add('flipped');flipped++;
+      dropPetals(6);
+      var rect=b.getBoundingClientRect();
+      launchFirework(rect.left+rect.width/2,Math.max(80,rect.top-10),null,false);
+      if(flipped>=CARD_DATA.length){
+        salvo(6,true);goldRain();state.pulse=1;
+        segNextBtn('segCards').classList.add('ready');
+      }
+    });
+    wrap.appendChild(b);
+  });
+}
+
+/* --- e) the New Year promise: 好 / 非常好 (both celebrate) --- */
+function setupPromise(){
+  var result=document.getElementById('promiseResult');
+  var btns=document.getElementById('promiseBtns');
+  result.classList.remove('show');result.textContent='';
+  segNextBtn('segPromise').classList.remove('ready');
+  btns.style.display='flex';
+  btns.querySelectorAll('button').forEach(function(b){
+    b.onclick=function(e){
+      e.stopPropagation();
+      var ans=b.getAttribute('data-answer');
+      btns.style.display='none';
+      result.innerHTML=ans==='非常好'
+        ?'非常好——那就说定了。<br/>2027 的每一场烟花，都陪你看。'
+        :'好——那就说定了。<br/>2027，我们一起。';
+      result.classList.add('show');
+      salvo(14,true);goldRain();dropPetals(44);state.pulse=1;
+      launchFirework(W/2,H*0.26,1,true,'heart');
+      for(var k=0;k<4;k++)(function(k){setTimeout(function(){spawnMeteor(true);},k*380);})(k);
+      segLater(function(){segNextBtn('segPromise').classList.add('ready');},1400);
+    };
+  });
+}
+
+var SEG_SETUP=[setupWishWall,setupStars,setupHeart,setupCards,setupPromise];
+async function runSegments(token){
+  segSkipped=false;
+  document.body.classList.add('seg-active');
+  segProgress.classList.add('show');
+  hideCaption();
+  for(var i=0;i<SEG_IDS.length;i++){
+    if(token!==showToken||segSkipped)break;
+    showSegment(i);
+    SEG_SETUP[i]();
+    await waitSegNext(document.getElementById(SEG_IDS[i]));
+  }
+  hideSegments();
+}
+function enterSegments(){
+  closeLetter();hideCaption();
+  showToken++;
+  tweens.forEach(function(t){t.dead=true;});
+  skipBtn.classList.remove('show');
+  state.morph=0;state.bloom=1;state.scatter=0;state.scattered=false;syncScatterBtn();
+  var token=showToken;
+  runSegments(token).then(function(){
+    if(token!==showToken)return;
+    letterAutoOpened=true;openLetter();
+  });
+}
+document.getElementById('loveBtn').addEventListener('click',function(e){
+  e.stopPropagation();enterSegments();
+});
+
+/* ============ wishes ============ */
+var WISHES=[
+  '愿你新的一年，眼里有星河，心里有玫瑰。',
+  '愿所有奔赴，都有回响；所有喜欢，都不落空。',
+  '愿你被这个世界温柔以待，就像今晚的星光。',
+  '新的一年，愿你的笑容比烟花更亮。',
+  '愿你想要的都得到，得到的都值得。',
+  '愿时光清浅，许你安然；愿岁月静好，陪你到老。',
+  '愿你的每一天，都像跨年夜一样闪闪发光。',
+  '愿烦恼清零，快乐翻倍，好运连连。',
+  '愿你心中有光，脚下有路，身边有人。',
+  '新的一年，愿我们还有很多个一起数的倒计时。',
+  '愿你所求皆所愿，所行化坦途。',
+  '愿冬日暖阳常伴，愿你三冬暖、春不寒。',
+  '愿你的世界，花开不败，星河长明。',
+  '愿所有美好，都在新的一年如约而至。',
+  '愿你平安喜乐，万事胜意，年年有余。',
+  '愿这一年的遗憾，是下一年惊喜的铺垫。',
+  '愿你被爱包围，也勇敢去爱。',
+  '跨年快乐。这一句，只想说给你听。',
+  '天冷加衣，早点休息，记得吃早餐。',
+  '别熬夜了，你的眼睛要留着看星河。',
+  '你笑起来真好看，新的一年多笑笑。',
+  '累了就歇歇，有我在，别一个人扛。'
+];
+var wishIdx=Math.floor(Math.random()*WISHES.length);
+document.getElementById('wishBtn').addEventListener('click',function(e){
+  e.stopPropagation();
+  launchFirework(W*(0.3+Math.random()*0.4),H*(0.16+Math.random()*0.2),null,true);
+  setTimeout(function(){launchFirework(W*(0.2+Math.random()*0.6),H*(0.2+Math.random()*0.18),null,false);},260);
+  dropPetals(16);spawnMeteor(false);
+  state.pulse=1;
+  showToast(WISHES[wishIdx%WISHES.length]);
+  wishIdx++;
+});
+
+/* ============ controls: drag rotate / pinch & wheel zoom / keys / buttons ============ */
+var THEMES=[
+  {name:'玫瑰金',dot:'linear-gradient(135deg,#ff2e63,#ffd166)'},
+  {name:'樱花粉',dot:'linear-gradient(135deg,#ff8fab,#ffe5ec)'},
+  {name:'星空紫',dot:'linear-gradient(135deg,#7b2ff7,#4cc9f0)'},
+  {name:'中国红金',dot:'linear-gradient(135deg,#e01e1e,#ffb703)'}
+];
+var ctlScatter=document.getElementById('ctlScatter');
+var ctlTheme=document.getElementById('ctlTheme');
+var ctlMeteor=document.getElementById('ctlMeteor');
+var ctlHelp=document.getElementById('ctlHelp');
+function syncScatterBtn(){
+  ctlScatter.classList.toggle('on',state.scattered);
+  ctlScatter.setAttribute('aria-pressed',state.scattered?'true':'false');
+  ctlScatter.textContent=state.scattered?'✦ 聚合':'✦ 散开';
+}
+function toggleScatter(){
+  state.scattered=!state.scattered;
+  tweenProp(state,'scatter',state.scattered?1:0,1.9);
+  syncScatterBtn();
+  if(state.scattered){salvo(3,false);showToast('满天星尘，都是想对你说的话。');}
+  else state.pulse=1;
+}
+function cycleTheme(idx){
+  state.theme=(idx!=null?idx:(state.theme+1)%THEMES.length);
+  document.getElementById('themeName').textContent=THEMES[state.theme].name;
+  document.getElementById('themeDot').style.background=THEMES[state.theme].dot;
+  state.pulse=1;
+  showToast('换上「'+THEMES[state.theme].name+'」的星河，只为你。');
+}
+function toggleMeteors(){
+  state.meteors=!state.meteors;
+  ctlMeteor.classList.toggle('on',state.meteors);
+  ctlMeteor.setAttribute('aria-pressed',state.meteors?'true':'false');
+  if(state.meteors){spawnMeteor(true);setTimeout(function(){spawnMeteor(false);},350);}
+}
+function toggleHelp(force){
+  var show=force!=null?force:!helpPanel.classList.contains('show');
+  helpPanel.classList.toggle('show',show);
+  ctlHelp.classList.toggle('on',show);
+  ctlHelp.setAttribute('aria-pressed',show?'true':'false');
+}
+function toggleUI(){
+  document.body.classList.toggle('ui-hidden');
+}
+ctlScatter.addEventListener('click',function(e){e.stopPropagation();toggleScatter();});
+ctlTheme.addEventListener('click',function(e){e.stopPropagation();cycleTheme();});
+ctlMeteor.addEventListener('click',function(e){e.stopPropagation();toggleMeteors();});
+document.getElementById('ctlFire').addEventListener('click',function(e){e.stopPropagation();salvo(6,true);});
+ctlHelp.addEventListener('click',function(e){e.stopPropagation();toggleHelp();});
+document.getElementById('ctlHide').addEventListener('click',function(e){e.stopPropagation();toggleUI();});
+document.getElementById('restoreBtn').addEventListener('click',function(e){e.stopPropagation();toggleUI();});
+
+/* pointer: tap = firework, drag = rotate, pinch = zoom */
+/* WeChat's long-press menu, pull-down bounce and page pinch-zoom would
+   break the hold-to-charge heart and drag-rotate; suppress them outside
+   the letter / scrollable panels */
+function closestOf(el,sel){
+  while(el&&el.nodeType===1){
+    if(el.matches&&el.matches(sel))return el;
+    el=el.parentNode;
+  }
+  return null;
+}
+document.addEventListener('contextmenu',function(e){
+  if(!closestOf(e.target,'.letter'))e.preventDefault();
+});
+document.addEventListener('touchmove',function(e){
+  if(closestOf(e.target,'.letter,.segment,.help'))return;
+  if(e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener('gesturestart',function(e){e.preventDefault();});
+var pointers=new Map();
+var dragging=false,dragMoved=0,lastPX=0,lastPY=0,pinchDist=0,downTime=0,downX=0,downY=0;
+function onPointerDown(e){
+  state.targetPX=(e.clientX/W-0.5)*2;
+  state.targetPY=(e.clientY/H-0.5)*0.7;
+  if(closestOf(e.target,'button,.letter,.topbar,.help,.segment,.seg-progress'))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===1){
+    dragging=true;dragMoved=0;lastPX=e.clientX;lastPY=e.clientY;
+    downTime=performance.now();downX=e.clientX;downY=e.clientY;state.rotVelY=0;
+  }else if(pointers.size===2){
+    var pts=Array.from(pointers.values());
+    pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    dragMoved=999;
+  }
+}
+document.addEventListener('pointerdown',onPointerDown);
+function onPointerMove(e){
+  state.targetPX=(e.clientX/W-0.5)*2;
+  state.targetPY=(e.clientY/H-0.5)*0.7;
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    var pts=Array.from(pointers.values());
+    var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    if(pinchDist>0)state.zoomTarget=clamp(state.zoomTarget*(d/pinchDist),0.55,2.0);
+    pinchDist=d;
+    return;
+  }
+  if(!dragging)return;
+  var dx=e.clientX-lastPX, dy=e.clientY-lastPY;
+  lastPX=e.clientX;lastPY=e.clientY;
+  dragMoved+=Math.abs(dx)+Math.abs(dy);
+  if(started&&dragMoved>6){
+    state.userRotY+=dx*0.008;
+    state.userRotX=clamp(state.userRotX+dy*0.005,-0.85,0.85);
+    state.rotVelY=dx*0.55;
+  }
+}
+document.addEventListener('pointermove',onPointerMove,{passive:true});
+function endPointer(e){
+  var wasTap=pointers.has(e.pointerId)&&pointers.size===1&&dragMoved<=8&&
+             performance.now()-downTime<450;
+  pointers.delete(e.pointerId);
+  if(pointers.size===0)dragging=false;
+  if(wasTap&&started&&
+     !closestOf(e.target,'button,.letter,.topbar,.segment,.seg-progress,.intro,.help')){
+    launchFirework(e.clientX,Math.max(70,e.clientY),null,true);
+    setTimeout(function(){launchFirework(W*(0.15+Math.random()*0.7),H*(0.14+Math.random()*0.24),null,false);},240);
+    dropPetals(7);
+    if(Math.random()<0.35)spawnMeteor(false);
+  }
+}
+document.addEventListener('pointerup',endPointer);
+function onPointerCancel(e){pointers.delete(e.pointerId);if(pointers.size===0)dragging=false;}
+document.addEventListener('pointercancel',onPointerCancel);
+if(!window.PointerEvent){
+  /* older WeChat X5 kernels without Pointer Events: feed touches into
+     the same tap / drag-rotate / pinch-zoom logic */
+  function touchAsPointer(t,target){
+    return {pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,target:target};
+  }
+  document.addEventListener('touchstart',function(e){
+    for(var i=0;i<e.changedTouches.length;i++)
+      onPointerDown(touchAsPointer(e.changedTouches[i],e.target));
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    for(var i=0;i<e.changedTouches.length;i++)
+      onPointerMove(touchAsPointer(e.changedTouches[i],e.target));
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    for(var i=0;i<e.changedTouches.length;i++)
+      endPointer(touchAsPointer(e.changedTouches[i],e.target));
+  },{passive:true});
+  document.addEventListener('touchcancel',function(e){
+    for(var i=0;i<e.changedTouches.length;i++)
+      onPointerCancel(touchAsPointer(e.changedTouches[i],e.target));
+  },{passive:true});
+}
+document.addEventListener('wheel',function(e){
+  if(closestOf(e.target,'.letter'))return;
+  e.preventDefault();
+  state.zoomTarget=clamp(state.zoomTarget*(e.deltaY<0?1.09:0.92),0.55,2.0);
+},{passive:false});
+
+document.addEventListener('keydown',function(e){
+  if(e.key===' '){
+    if(document.body.classList.contains('seg-active'))return;
+    e.preventDefault();
+    if(!started){startShow();return;}
+    toggleScatter();
+  }
+  else if(!started)return;
+  else if(e.key==='r'||e.key==='R')replay();
+  else if(e.key==='f'||e.key==='F')salvo(6,true);
+  else if(e.key==='m'||e.key==='M')musicBtn.click();
+  else if(e.key==='t'||e.key==='T')cycleTheme();
+  else if(e.key==='s'||e.key==='S')toggleMeteors();
+  else if(e.key==='h'||e.key==='H')toggleUI();
+  else if(e.key==='ArrowLeft'){state.userRotY-=0.22;state.rotVelY=-0.6;}
+  else if(e.key==='ArrowRight'){state.userRotY+=0.22;state.rotVelY=0.6;}
+  else if(e.key==='ArrowUp')state.userRotX=clamp(state.userRotX-0.14,-0.85,0.85);
+  else if(e.key==='ArrowDown')state.userRotX=clamp(state.userRotX+0.14,-0.85,0.85);
+  else if(e.key==='+'||e.key==='=')state.zoomTarget=clamp(state.zoomTarget*1.12,0.55,2.0);
+  else if(e.key==='-'||e.key==='_')state.zoomTarget=clamp(state.zoomTarget*0.9,0.55,2.0);
+  else if(e.key>='1'&&e.key<='4')cycleTheme(parseInt(e.key,10)-1);
+  else if(e.key==='Escape'){closeLetter();toggleHelp(false);}
+});
+
+/* ambient meteors + petal drift: the sky never sits still */
+setInterval(function(){
+  if(document.hidden)return;
+  if(state.meteors){
+    if(Math.random()<0.85)spawnMeteor(Math.random()<0.16);
+    if(Math.random()<0.3)setTimeout(function(){if(state.meteors)spawnMeteor(false);},420);
+  }
+  if(started&&Math.random()<0.45)dropPetals(2);
+},1500);
+setTimeout(function(){spawnMeteor(true);},900);
+setTimeout(function(){spawnMeteor(false);},1900);
+
+/* ============ countdown to 2027 ============ */
+var cdLabel=document.getElementById('cdLabel');
+var cdValue=document.getElementById('cdValue');
+var target=new Date(2027,0,1,0,0,0).getTime();
+var wasBefore=Date.now()<target;
+function pad(n){return (n<10?'0':'')+n;}
+function tickCountdown(){
+  var now=Date.now(),diff=target-now;
+  if(diff>0){
+    var d=Math.floor(diff/86400000);
+    var h=Math.floor(diff%86400000/3600000);
+    var m=Math.floor(diff%3600000/60000);
+    var s=Math.floor(diff%60000/1000);
+    cdLabel.textContent='距 2027';
+    cdValue.innerHTML='<b>'+d+'</b> 天 '+pad(h)+':'+pad(m)+':'+pad(s);
+  }else{
+    var day=Math.floor((now-target)/86400000)+1;
+    cdLabel.textContent='2027';
+    cdValue.innerHTML='新年的第 <b>'+day+'</b> 天';
+    if(wasBefore){
+      wasBefore=false;
+      salvo(14,true);goldRain();dropPetals(40);state.pulse=1;spawnMeteor(true);
+      showCaption('新 年 快 乐','2027 · 我 们 一 起 到 了');
+      setTimeout(hideCaption,5200);
+    }
+  }
+}
+tickCountdown();
+setInterval(tickCountdown,1000);
+
+/* ============ music: English love-pop style (WebAudio synthesis) ============
+   An ORIGINAL English confession-pop style ballad (I-V-vi-IV piano ballad,
+   string pads, soft drums, sung-style lead line with vibrato, big chorus
+   hook) — not any existing song's recording or melody.
+
+   >>> REPLACE WITH YOUR OWN TRACK <<<
+   If you hold the rights to a song you love, put its mp3 URL (or a file
+   placed next to this page, e.g. 'assets/love.mp3') in MUSIC_URL below and
+   the page will play that file instead of the synthesized ballad. */
+var MUSIC_URL=''; /* e.g. 'assets/love.mp3' — leave empty for the built-in ballad */
+var musicAudio=null;
+var audioCtx=null,musicOn=false,musicTimer=null,nextStepTime=0,stepIdx=0,noiseBuf=null;
+var BPM=72, STEP=60/BPM/4;                 /* 16th-note grid */
+var CHORDS={ /* [bass, ...pad/arp tones] in MIDI */
+  C:[36,48,52,55,59], Am:[33,45,52,57,60], F:[29,41,53,57,60],
+  G:[31,43,55,59,62], Em:[28,40,52,55,59]
+};
+/* 16 bars: verse (soft) -> chorus (full) -> verse -> chorus ... */
+var PROGRESSION=['C','G','Am','F','C','G','F','G',
+                 'F','G','Em','Am','F','G','C','C']; /* I-V-vi-IV pop loop */
+/* melody notes: [bar, step, midi, lengthInSteps] — original hook */
+var MELODY=[
+  /* verse */
+  [0,0,76,3],[0,4,79,3],[0,8,76,2],[0,12,72,4],
+  [1,0,76,3],[1,4,81,3],[1,8,79,2],[1,12,76,4],
+  [2,0,77,3],[2,4,81,3],[2,8,79,2],[2,12,77,4],
+  [3,0,79,6],[3,8,74,2],[3,12,71,4],
+  [4,0,72,3],[4,4,76,3],[4,8,79,2],[4,12,81,4],
+  [5,0,79,3],[5,4,76,3],[5,8,72,2],[5,12,69,4],
+  [6,0,77,3],[6,4,76,3],[6,8,74,2],[6,12,72,4],
+  [7,0,74,8],[7,10,71,2],[7,12,74,4],
+  /* chorus: the hook */
+  [8,0,81,3],[8,4,84,3],[8,8,81,2],[8,12,79,4],
+  [9,0,81,3],[9,4,86,3],[9,8,84,2],[9,12,81,4],
+  [10,0,79,3],[10,4,83,3],[10,8,81,2],[10,12,79,4],
+  [11,0,81,6],[11,8,76,2],[11,12,72,4],
+  [12,0,77,3],[12,4,81,3],[12,8,84,2],[12,12,81,4],
+  [13,0,79,3],[13,4,81,3],[13,8,79,2],[13,12,74,4],
+  [14,0,76,6],[14,8,79,2],[14,12,76,4],
+  [15,0,72,14]
+];
+var melodyMap={};
+MELODY.forEach(function(n){melodyMap[n[0]*16+n[1]]=n;});
+function mtof(m){return 440*Math.pow(2,(m-69)/12);}
+function pianoNote(midi,time,dur,vol){
+  var f=mtof(midi);
+  var o1=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),o3=audioCtx.createOscillator();
+  var g=audioCtx.createGain(),g2=audioCtx.createGain(),g3=audioCtx.createGain();
+  o1.type='triangle';o1.frequency.value=f;
+  o2.type='sine';o2.frequency.value=f*2;g2.gain.value=0.35;
+  o3.type='sine';o3.frequency.value=f*3.01;g3.gain.value=0.10;
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(vol,time+0.01);
+  g.gain.exponentialRampToValueAtTime(vol*0.35,time+Math.min(0.5,dur*0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  o1.connect(g);o2.connect(g2);g2.connect(g);o3.connect(g3);g3.connect(g);
+  g.connect(audioCtx._master);
+  o1.start(time);o2.start(time);o3.start(time);
+  o1.stop(time+dur+0.1);o2.stop(time+dur+0.1);o3.stop(time+dur+0.1);
+}
+function padChord(tones,time,dur,vol){
+  tones.forEach(function(midi){
+    [-6,6].forEach(function(det){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();
+      o.type='sawtooth';o.frequency.value=mtof(midi);o.detune.value=det;
+      f.type='lowpass';f.frequency.value=1100;f.Q.value=0.4;
+      g.gain.setValueAtTime(0,time);
+      g.gain.linearRampToValueAtTime(vol,time+dur*0.35);
+      g.gain.setValueAtTime(vol,time+dur*0.7);
+      g.gain.linearRampToValueAtTime(0,time+dur);
+      o.connect(f);f.connect(g);g.connect(audioCtx._master);
+      o.start(time);o.stop(time+dur+0.1);
+    });
+  });
+}
+function bassNote(midi,time,dur,vol){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';o.frequency.value=mtof(midi+12);
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(vol,time+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  o.connect(g);g.connect(audioCtx._master);
+  o.start(time);o.stop(time+dur+0.1);
+}
+function kick(time,vol){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(130,time);
+  o.frequency.exponentialRampToValueAtTime(46,time+0.14);
+  g.gain.setValueAtTime(vol,time);
+  g.gain.exponentialRampToValueAtTime(0.0001,time+0.24);
+  o.connect(g);g.connect(audioCtx._master);
+  o.start(time);o.stop(time+0.3);
+}
+function noiseHit(time,dur,vol,filterType,freq){
+  var src=audioCtx.createBufferSource();src.buffer=noiseBuf;
+  var f=audioCtx.createBiquadFilter();f.type=filterType;f.frequency.value=freq;
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(vol,time);
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  src.connect(f);f.connect(g);g.connect(audioCtx._master);
+  src.start(time);src.stop(time+dur+0.05);
+}
+function leadNote(midi,time,dur,vol){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  var vib=audioCtx.createOscillator(),vibG=audioCtx.createGain();
+  o.type='sine';o.frequency.value=mtof(midi);
+  vib.type='sine';vib.frequency.value=5.4;
+  vibG.gain.setValueAtTime(0,time);
+  vibG.gain.linearRampToValueAtTime(mtof(midi)*0.006,time+dur*0.5);
+  vib.connect(vibG);vibG.connect(o.frequency);
+  g.gain.setValueAtTime(0,time);
+  g.gain.linearRampToValueAtTime(vol,time+0.09);
+  g.gain.setValueAtTime(vol,time+dur*0.65);
+  g.gain.linearRampToValueAtTime(0,time+dur);
+  o.connect(g);g.connect(audioCtx._master);
+  o.start(time);vib.start(time);
+  o.stop(time+dur+0.1);vib.stop(time+dur+0.1);
+}
+function scheduleStep(step,time){
+  var bar=Math.floor(step/16)%16, s=step%16;
+  var chorus=bar>=8;
+  var chord=CHORDS[PROGRESSION[bar]];
+  if(s===0){
+    padChord(chord.slice(1),time,STEP*16,chorus?0.020:0.014);
+    bassNote(chord[0],time,STEP*14,0.16);
+  }
+  if(s===8)bassNote(chord[0]+7,time,STEP*7,0.10);
+  /* piano arpeggio, gentle in verse, brighter in chorus */
+  if(s%2===0){
+    var arpIdx=[1,2,3,4,3,2,3,4][s/2];
+    pianoNote(chord[arpIdx]+12,time,STEP*5,chorus?0.055:0.045);
+  }
+  /* drums */
+  if(s===0||s===8||(chorus&&s===10))kick(time,chorus?0.30:0.18);
+  if(s%2===0)noiseHit(time,0.05,s%4===2?0.045:0.028,'highpass',7500);
+  if(chorus&&(s===4||s===12))noiseHit(time,0.16,0.10,'bandpass',1900);
+  if(!chorus&&(s===4||s===12))noiseHit(time,0.08,0.03,'bandpass',2400);
+  /* melody + soft harmony a third below in the chorus */
+  var note=melodyMap[bar*16+s];
+  if(note){
+    pianoNote(note[2],time,STEP*note[3]*1.9,chorus?0.19:0.15);
+    leadNote(note[2]+12,time,STEP*note[3]*1.85,chorus?0.075:0.055);
+    if(chorus)pianoNote(note[2]-4,time,STEP*note[3]*1.7,0.07);
+  }
+}
+function scheduleMusic(){
+  /* after WeChat interrupts the context, never burst-schedule the past */
+  if(nextStepTime<audioCtx.currentTime)nextStepTime=audioCtx.currentTime+0.08;
+  while(nextStepTime<audioCtx.currentTime+0.7){
+    scheduleStep(stepIdx,nextStepTime);
+    nextStepTime+=STEP;
+    stepIdx++;
+  }
+}
+function boomSound(big){
+  if(!audioCtx||!musicOn||!noiseBuf)return;
+  var t=audioCtx.currentTime;
+  var src=audioCtx.createBufferSource();src.buffer=noiseBuf;
+  var f=audioCtx.createBiquadFilter();f.type='lowpass';
+  f.frequency.setValueAtTime(big?900:650,t);
+  f.frequency.exponentialRampToValueAtTime(90,t+0.55);
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(big?0.5:0.3,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);
+  src.connect(f);f.connect(g);g.connect(audioCtx._master);
+  src.start(t);src.stop(t+0.7);
+  var o=audioCtx.createOscillator(),og=audioCtx.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(96,t);
+  o.frequency.exponentialRampToValueAtTime(38,t+0.4);
+  og.gain.setValueAtTime(big?0.42:0.26,t);
+  og.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
+  o.connect(og);og.connect(audioCtx._master);
+  o.start(t);o.stop(t+0.5);
+}
+function toggleMusic(){
+  musicBtn.classList.remove('hint');
+  if(MUSIC_URL){ /* user-supplied track (their own rights) */
+    if(!musicAudio){musicAudio=new Audio(MUSIC_URL);musicAudio.loop=true;musicAudio.preload='auto';
+      musicAudio.setAttribute('playsinline','true');
+      musicAudio.setAttribute('webkit-playsinline','true');}
+    if(musicOn){
+      musicOn=false;musicAudio.pause();
+      musicBtn.classList.remove('playing');
+      musicBtn.setAttribute('aria-pressed','false');
+      musicBtn.setAttribute('aria-label','播放音乐');
+    }else{
+      musicOn=true;
+      var pr=musicAudio.play();
+      if(pr&&pr.catch)pr.catch(function(){showToast('音乐加载失败，检查一下链接');});
+      musicBtn.classList.add('playing');
+      musicBtn.setAttribute('aria-pressed','true');
+      musicBtn.setAttribute('aria-label','暂停音乐');
+      showToast('为你放这首歌，陪你跨年。');
+    }
+    return;
+  }
+  if(!audioCtx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){showToast('这个浏览器不支持音乐播放');return;}
+    audioCtx=new AC();
+    var master=audioCtx.createGain();master.gain.value=0.95;
+    var comp=audioCtx.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.ratio.value=4;
+    master.connect(comp);comp.connect(audioCtx.destination);
+    var delay=audioCtx.createDelay(1);delay.delayTime.value=STEP*3;
+    var fb=audioCtx.createGain();fb.gain.value=0.30;
+    var wet=audioCtx.createGain();wet.gain.value=0.20;
+    var damp=audioCtx.createBiquadFilter();damp.type='lowpass';damp.frequency.value=2600;
+    master.connect(delay);delay.connect(damp);damp.connect(fb);fb.connect(delay);
+    delay.connect(wet);wet.connect(comp);
+    audioCtx._master=master;
+    noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*0.5,audioCtx.sampleRate);
+    var data=noiseBuf.getChannelData(0);
+    for(var i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  }
+  if(musicOn){
+    musicOn=false;
+    clearInterval(musicTimer);
+    audioCtx.suspend();
+    musicBtn.classList.remove('playing');
+    musicBtn.setAttribute('aria-pressed','false');
+    musicBtn.setAttribute('aria-label','播放音乐');
+  }else{
+    musicOn=true;
+    var rp=audioCtx.resume();
+    if(rp&&rp.catch)rp.catch(function(){});
+    stepIdx=0;
+    nextStepTime=audioCtx.currentTime+0.08;
+    scheduleMusic();
+    musicTimer=setInterval(scheduleMusic,160);
+    musicBtn.classList.add('playing');
+    musicBtn.setAttribute('aria-pressed','true');
+    musicBtn.setAttribute('aria-label','暂停音乐');
+    showToast('英文表白曲风，为你播放。烟花声也一起开了。');
+  }
+}
+musicBtn.addEventListener('click',function(e){e.stopPropagation();toggleMusic();});
+/* WeChat unlocks audio only inside a user gesture (on iOS also after
+   WeixinJSBridgeReady), and switching chats can interrupt the context.
+   Resume on every touch while music is meant to be playing. */
+function resumeAudio(){
+  if(audioCtx&&musicOn&&audioCtx.state!=='running'){
+    var p=audioCtx.resume();
+    if(p&&p.catch)p.catch(function(){});
+    if(nextStepTime<audioCtx.currentTime)nextStepTime=audioCtx.currentTime+0.08;
+  }
+  if(musicAudio&&musicOn&&musicAudio.paused){
+    var q=musicAudio.play();
+    if(q&&q.catch)q.catch(function(){});
+  }
+}
+document.addEventListener('pointerdown',resumeAudio,true);
+document.addEventListener('touchend',resumeAudio,true);
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)resumeAudio();
+});
+document.addEventListener('WeixinJSBridgeReady',resumeAudio,false);
+
+/* ============ boot ============ */
+window.addEventListener('resize',queueResize);
+window.addEventListener('orientationchange',function(){
+  setTimeout(resize,160);setTimeout(resize,450);
+});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',queueResize);
+resize();
+requestAnimationFrame(render);
+if(!useGL){
+  document.getElementById('particleCount').textContent='满天';
+  document.getElementById('letterCount').textContent='满天';
+}
+})();
+</script>
+</body>
+</html>
